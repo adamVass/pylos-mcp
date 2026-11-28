@@ -16,12 +16,10 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "attachments": {
           "description": "Attachments are taken from messages already in the mailbox, by folder, uid and part id.",
           "items": {
-            "additionalProperties": false,
             "properties": {
               "folder": {
                 "minLength": 1,
@@ -33,6 +31,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
               },
               "uid": {
                 "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
                 "type": "integer",
               },
             },
@@ -52,13 +51,13 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         "cc": {
           "items": {
             "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
             "type": "string",
           },
           "maxItems": 50,
           "type": "array",
         },
         "in_reply_to": {
-          "additionalProperties": false,
           "properties": {
             "folder": {
               "description": "Folder of the message being answered.",
@@ -68,6 +67,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
             "uid": {
               "description": "Uid of the message being answered.",
               "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
               "type": "integer",
             },
           },
@@ -87,6 +87,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         "to": {
           "items": {
             "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
             "type": "string",
           },
           "maxItems": 50,
@@ -116,7 +117,6 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "folder": {
           "minLength": 1,
@@ -124,6 +124,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -150,7 +151,6 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "folder": {
           "minLength": 1,
@@ -163,6 +163,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -188,7 +189,6 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "folder": {
           "minLength": 1,
@@ -196,6 +196,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -220,7 +221,6 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "name": {
           "description": "Script name exactly as list_sieve_scripts reported it.",
@@ -249,7 +249,6 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "folder": {
           "minLength": 1,
@@ -257,6 +256,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -319,7 +319,6 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "destination": {
           "description": "Folder to move the message into. Must already exist.",
@@ -332,6 +331,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -357,11 +357,11 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "before": {
           "description": "Only messages received before this date, as YYYY-MM-DD.",
           "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
           "type": "string",
         },
         "flagged_only": {
@@ -384,6 +384,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         },
         "offset": {
           "default": 0,
+          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer",
         },
@@ -395,6 +396,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         "since": {
           "description": "Only messages received on or after this date, as YYYY-MM-DD.",
           "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
           "type": "string",
         },
         "subject": {
@@ -428,12 +430,10 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "attachments": {
           "description": "Attachments are taken from messages already in the mailbox, by folder, uid and part id.",
           "items": {
-            "additionalProperties": false,
             "properties": {
               "folder": {
                 "minLength": 1,
@@ -445,6 +445,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
               },
               "uid": {
                 "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
                 "type": "integer",
               },
             },
@@ -464,13 +465,13 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         "cc": {
           "items": {
             "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
             "type": "string",
           },
           "maxItems": 50,
           "type": "array",
         },
         "in_reply_to": {
-          "additionalProperties": false,
           "properties": {
             "folder": {
               "description": "Folder of the message being answered.",
@@ -480,6 +481,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
             "uid": {
               "description": "Uid of the message being answered.",
               "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
               "type": "integer",
             },
           },
@@ -500,6 +502,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
           "description": "Recipients. At least one is required.",
           "items": {
             "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
             "type": "string",
           },
           "maxItems": 50,
@@ -531,7 +534,6 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "flagged": {
           "description": "true flags the message, false clears the flag.",
@@ -547,6 +549,7 @@ exports[`single mode lists every tier exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -578,12 +581,10 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "attachments": {
           "description": "Attachments are taken from messages already in the mailbox, by folder, uid and part id.",
           "items": {
-            "additionalProperties": false,
             "properties": {
               "folder": {
                 "minLength": 1,
@@ -595,6 +596,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
               },
               "uid": {
                 "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
                 "type": "integer",
               },
             },
@@ -614,13 +616,13 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
         "cc": {
           "items": {
             "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
             "type": "string",
           },
           "maxItems": 50,
           "type": "array",
         },
         "in_reply_to": {
-          "additionalProperties": false,
           "properties": {
             "folder": {
               "description": "Folder of the message being answered.",
@@ -630,6 +632,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
             "uid": {
               "description": "Uid of the message being answered.",
               "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
               "type": "integer",
             },
           },
@@ -649,6 +652,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
         "to": {
           "items": {
             "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
             "type": "string",
           },
           "maxItems": 50,
@@ -678,7 +682,6 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "folder": {
           "minLength": 1,
@@ -691,6 +694,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -716,7 +720,6 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "folder": {
           "minLength": 1,
@@ -724,6 +727,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -748,7 +752,6 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "folder": {
           "minLength": 1,
@@ -756,6 +759,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
         },
         "uid": {
           "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
           "type": "integer",
         },
       },
@@ -798,11 +802,11 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "additionalProperties": false,
       "properties": {
         "before": {
           "description": "Only messages received before this date, as YYYY-MM-DD.",
           "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
           "type": "string",
         },
         "flagged_only": {
@@ -825,6 +829,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
         },
         "offset": {
           "default": 0,
+          "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer",
         },
@@ -836,6 +841,7 @@ exports[`single mode lists the default tools exactly as 1.2 did 1`] = `
         "since": {
           "description": "Only messages received on or after this date, as YYYY-MM-DD.",
           "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
           "type": "string",
         },
         "subject": {
