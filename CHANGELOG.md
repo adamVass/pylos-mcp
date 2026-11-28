@@ -4,6 +4,10 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+
+- A prerelease tag such as `v1.5.0-rc.1` publishes to npm under `next`, skips the MCP registry and marks its GitHub release as a pre-release.
+
 ## [1.4.1] - 2026-11-24
 
 ### Fixed

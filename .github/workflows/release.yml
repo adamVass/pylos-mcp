@@ -80,13 +80,14 @@ jobs:
         with:
           node-version: '24'
           registry-url: https://registry.npmjs.org
-      - run: npm publish --provenance --ignore-scripts "pylos-mcp-${GITHUB_REF_NAME#v}.tgz"
+      - run: npm publish --provenance --ignore-scripts ${{ contains(github.ref_name, '-') && '--tag next' || '' }} "pylos-mcp-${GITHUB_REF_NAME#v}.tgz"
 
   # Signs in to the MCP registry with this run's OIDC identity, which the
   # registry maps to the io.github.adamVass namespace, so no login or token is
   # kept anywhere. Nothing is installed but the checksummed publisher binary.
   registry:
     needs: publish
+    if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -167,4 +168,4 @@ jobs:
         run: |
           set -euo pipefail
           cp "$BUNDLE_PATH" pylos-mcp.mcpb.sigstore.json
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "$GITHUB_REF_NAME" pylos-mcp.mcpb pylos-mcp.mcpb.sigstore.json
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft ${{ contains(github.ref_name, '-') && '--prerelease' || '' }} --verify-tag --title "$GITHUB_REF_NAME" pylos-mcp.mcpb pylos-mcp.mcpb.sigstore.json
