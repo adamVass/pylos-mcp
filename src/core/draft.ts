@@ -3,6 +3,7 @@ import MailComposer from 'nodemailer/lib/mail-composer/index.js'
 import type { Config } from '../config.js'
 import { BYTES_PER_KB } from '../safety/limits.js'
 import { renderQuote, type ProposedAttachment } from '../safety/outgoing.js'
+import { renderHtmlQuote } from '../safety/quote-html.js'
 import type { ImapSession } from './client.js'
 import { ToolError } from '../errors.js'
 import { readQuotedOriginal, readReplyHeaders, type ReplyHeaders, type ReplyRef } from './reply.js'
@@ -13,7 +14,7 @@ import {
   downloadPart,
   resolvePartForDownload,
 } from './message.js'
-import { downloadName } from './parts.js'
+import { downloadName, type InlineImage } from './parts.js'
 
 export interface PartRef {
   folder: string
@@ -34,18 +35,24 @@ export interface DraftArgs {
 export interface PreparedBody {
   body: string
   thread?: ReplyHeaders
+  html?: string
+  inlineImages?: (InlineImage & { folder: string; uid: number })[]
+  notes: string[]
 }
 
 export interface DraftResult {
   folder: string
   uid: number | null
   recipients: string[]
+  notes: string[]
 }
 
 interface ComposedAttachment {
-  filename: string
+  filename: string | false
   content: Buffer
   contentType: string
+  cid?: string
+  contentDisposition?: 'inline'
 }
 
 // a person reads the whole body in a SEND_CONFIRM dialog, and real mail is a few kB
@@ -107,7 +114,7 @@ export async function createDraft(
     throw new ToolError('policy', 'drafts are configured to carry no recipients (DRAFTS_NO_RECIPIENTS=true)')
   }
 
-  const prepared = await prepareBody(session, cfg, args)
+  const prepared = await prepareBody(session, cfg, args, { allowOriginal: true })
   const { message, release } = await composeFromArgs(session, cfg, args, prepared, budget)
   try {
     const folder = await session.specialUse('\\Drafts', 'Drafts')
@@ -129,7 +136,7 @@ export async function createDraft(
     // the same as an APPEND the server accepted without reporting a UID
     if (!appended) throw new ToolError('server', 'the draft was not saved. The APPEND was never sent')
 
-    return { folder, uid: appended.uid ?? null, recipients }
+    return { folder, uid: appended.uid ?? null, recipients, notes: prepared.notes }
   } finally {
     release()
   }
@@ -139,7 +146,12 @@ export async function createDraft(
  * Runs before any attachment is fetched, so an unknown original costs no
  * download, and before a SEND_CONFIRM dialog, so the body shown is the body sent.
  */
-export async function prepareBody(session: ImapSession, cfg: Config, args: DraftArgs): Promise<PreparedBody> {
+export async function prepareBody(
+  session: ImapSession,
+  cfg: Config,
+  args: DraftArgs,
+  opts?: { allowOriginal?: boolean },
+): Promise<PreparedBody> {
   refuseLongBody(args.body)
   if (!args.inReplyTo) {
     if (args.quoteOriginal) {
@@ -148,15 +160,48 @@ export async function prepareBody(session: ImapSession, cfg: Config, args: Draft
         'quote_original needs in_reply_to, the message being answered. Nothing was saved or sent',
       )
     }
-    return { body: args.body }
+    return { body: args.body, notes: [] }
   }
-  if (!args.quoteOriginal) return { body: args.body, thread: await readReplyHeaders(session, args.inReplyTo) }
+  if (!args.quoteOriginal) {
+    return { body: args.body, thread: await readReplyHeaders(session, args.inReplyTo), notes: [] }
+  }
 
   const recipients = [...(args.to ?? []), ...(args.cc ?? [])]
-  const { headers, quote } = await readQuotedOriginal(session, args.inReplyTo, recipients, cfg.user)
-  const body = `${args.body}\n\n${renderQuote(quote, cfg.detect)}`
+  const ref = args.inReplyTo
+  const wantHtml = opts?.allowOriginal === true && cfg.quoteFormat === 'original'
+  const { headers, quote, html, htmlFallback } = await readQuotedOriginal(session, ref, recipients, cfg.user, wantHtml)
+  const plain = (because: string | undefined): PreparedBody => {
+    const body = `${args.body}\n\n${renderQuote(quote, cfg.detect)}`
+    refuseLongBody(body)
+    return {
+      body,
+      thread: headers,
+      notes: because ? [`The original was quoted as plain text, because ${because}.`] : [],
+    }
+  }
+  if (!wantHtml) return plain(undefined)
+  if (!html) return plain(htmlFallback)
+
+  const rendered = renderHtmlQuote(quote, html.body, args.body, cfg.detect)
+  const images = html.images.filter((image) => rendered.cids.includes(image.contentId.toLowerCase()))
+  if (images.reduce((sum, image) => sum + image.declaredBytes, 0) > capBytes(cfg.maxAttachmentMb)) {
+    return plain('its images are over MAX_ATTACHMENT_MB')
+  }
+
+  const body = `${args.body}\n\n${renderQuote({ ...quote, body: html.body, bodyIsHtml: true }, cfg.detect)}`
   refuseLongBody(body)
-  return { body, thread: headers }
+  return {
+    body,
+    thread: headers,
+    html: rendered.html,
+    inlineImages: images.map((image) => ({ ...image, folder: ref.folder, uid: ref.uid })),
+    notes: [
+      "The quote keeps the original's formatting and images, and its images may load from the internet when the draft is opened.",
+      ...(rendered.hiddenChars > 0
+        ? [`The original hid at least ${rendered.hiddenChars} characters, and they travel with the quote.`]
+        : []),
+    ],
+  }
 }
 
 function refuseLongBody(body: string): void {
@@ -176,7 +221,13 @@ export async function composeFromArgs(
   prepared: PreparedBody,
   budget: ComposeBudget,
 ): Promise<{ message: Buffer; release: () => void }> {
-  const { attachments, release } = await collectAttachments(session, cfg, args.attachments ?? [], budget)
+  const { attachments, release } = await collectAttachments(
+    session,
+    cfg,
+    args.attachments ?? [],
+    budget,
+    prepared.inlineImages,
+  )
   try {
     const message = await composeMessage(cfg, {
       ...prepared.thread,
@@ -184,6 +235,7 @@ export async function composeFromArgs(
       cc: args.cc,
       subject: args.subject,
       body: prepared.body,
+      html: prepared.html,
       attachments,
     })
     return { message, release }
@@ -206,6 +258,7 @@ async function composeMessage(
     cc?: string[]
     subject: string
     body: string
+    html?: string
     attachments: ComposedAttachment[]
     inReplyTo?: string
     references?: string[]
@@ -219,6 +272,7 @@ async function composeMessage(
     inReplyTo: message.inReplyTo,
     references: message.references,
     text: message.body,
+    html: message.html,
     attachments: message.attachments,
     disableFileAccess: true,
     disableUrlAccess: true,
@@ -232,11 +286,17 @@ export async function collectAttachments(
   cfg: Config,
   refs: PartRef[],
   budget: ComposeBudget,
+  images: NonNullable<PreparedBody['inlineImages']> = [],
 ): Promise<{ attachments: ComposedAttachment[]; release: () => void }> {
   const claim = new Claim(budget, cfg.maxAttachmentMb)
   try {
     const attachments: ComposedAttachment[] = []
     for (const ref of refs) attachments.push(await fetchPart(session, cfg, ref, claim))
+    for (const image of images) {
+      const part = await fetchPart(session, cfg, image, claim)
+      // no filename, so a reader of the saved draft does not list the image as an attachment
+      attachments.push({ ...part, filename: false, cid: image.contentId, contentDisposition: 'inline' })
+    }
     return { attachments, release: () => claim.release() }
   } catch (err) {
     claim.release()

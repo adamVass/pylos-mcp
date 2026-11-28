@@ -32,6 +32,11 @@ const BODY_SUFFIXED = 'MAX_BODY_KB__WORK: MAX_BODY_KB applies to all accounts. D
 const badName = (n: string) => `ACCOUNTS entry "${n}" must be 1 to 16 lowercase letters or digits`
 
 describe('loadAccounts', () => {
+  it('QUOTE_FORMAT__WORK applies to that account only', () => {
+    const accounts = loadAccounts({ ...TWO, QUOTE_FORMAT__WORK: 'original' })
+    expect(accounts.map((a) => a.cfg.quoteFormat)).toEqual(['plain', 'original'])
+  })
+
   it('a two-account environment parses into one config per account', () => {
     const accounts = loadAccounts(TWO)
     expect(accounts.map((a) => a.name)).toEqual(['personal', 'work'])

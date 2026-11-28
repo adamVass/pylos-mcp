@@ -99,6 +99,17 @@ checked before it opens and again after it closes. The server learns only that
 the client answered accept. Whether a person read the dialog depends on the
 client, which can be set up to answer it automatically.
 
+A quoted original is built by the server, and the model never sees it. The
+default plain quote carries only the text a reader could see. With
+`QUOTE_FORMAT=original`, a reply draft carries the original's HTML as it was,
+minus scripts, `base` and `meta` elements and everything in its head except
+styles, so text the original hid travels along, as in a reply from any mail
+client. Its stylesheet applies to the whole draft, the assistant's text
+included. That is acceptable for a
+draft, which a person opens and reviews in their own client before sending, and
+it is why `send_email` always quotes plain text. The recipient check is no
+gate here either, since To and Cc are text the original's sender wrote.
+
 With several accounts, the send cap, the limit of one confirmation dialog at a
 time and the memory budget for attachments being composed are shared, so a send
 from one account counts against all of them. An injected message read in one

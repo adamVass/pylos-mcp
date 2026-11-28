@@ -64,6 +64,29 @@ export function chooseBodyPart(parts: MessagePart[]): MessagePart | undefined {
   )
 }
 
+/** the body's own HTML rendering, never an HTML file sent inline beside a plain body */
+export function quotableHtml(parts: MessagePart[]): MessagePart | undefined {
+  const body = chooseBodyPart(parts)
+  return body?.node.type === 'text/html' ? body : body && htmlTwin(body, parts)
+}
+
+export interface InlineImage {
+  partId: string
+  contentId: string
+  declaredBytes: number
+}
+
+const QUOTABLE_IMAGES = new Set(['image/png', 'image/jpeg', 'image/gif'])
+
+export function inlineImages(parts: MessagePart[]): InlineImage[] {
+  return parts.flatMap((part) => {
+    const contentId = part.node.id?.replace(/^<|>$/g, '')
+    // a part declared empty is refused at download, which would refuse the whole draft
+    if (!contentId || !part.node.size || !displayable(part) || !QUOTABLE_IMAGES.has(part.node.type)) return []
+    return [{ partId: part.id, contentId, declaredBytes: part.node.size }]
+  })
+}
+
 // an attachment is never another rendering, only inline text in a sibling branch is
 const RENDERINGS = new Set(['text/plain', 'text/html', 'text/watch-html', 'text/x-amp-html'])
 

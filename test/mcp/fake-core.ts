@@ -46,7 +46,12 @@ export function fakeCore(calls: Calls): CoreApi {
     },
     async createDraft(args) {
       calls.createDraft = [args]
-      return { folder: 'Drafts', uid: 42, recipients: [...(args.to ?? []), ...(args.cc ?? [])] }
+      return {
+        folder: 'Drafts',
+        uid: 42,
+        recipients: [...(args.to ?? []), ...(args.cc ?? [])],
+        notes: args.quoteOriginal ? ['The original hid at least 3 characters, and they travel with the quote.'] : [],
+      }
     },
     async moveEmail(folder, uid, destination) {
       calls.moveEmail = [folder, uid, destination]

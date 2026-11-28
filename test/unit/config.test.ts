@@ -46,6 +46,11 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...BASE, IMAP_STARTTLS: 'true', IMAP_PORT: '1143' }).imap.port).toBe(1143)
     expect(() => loadConfig({ ...BASE, IMAP_STARTTLS: 'yes' })).toThrow(ConfigError)
   })
+  it('QUOTE_FORMAT defaults to plain and takes only plain or original', () => {
+    expect(loadConfig(BASE).quoteFormat).toBe('plain')
+    expect(loadConfig({ ...BASE, QUOTE_FORMAT: 'original' }).quoteFormat).toBe('original')
+    expect(() => loadConfig({ ...BASE, QUOTE_FORMAT: 'html' })).toThrow('QUOTE_FORMAT must be "plain" or "original"')
+  })
   it('requires a host from either PROVIDER or IMAP_HOST', () => {
     expect(() => loadConfig({ EMAIL_USER: 'a@x.example', EMAIL_PASSWORD: 'pw' })).toThrow(ConfigError)
   })

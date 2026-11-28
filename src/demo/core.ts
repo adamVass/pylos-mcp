@@ -107,7 +107,7 @@ export function openDemo(): { accounts: Account[]; close(): Promise<void> } {
         body: args.body,
         seen: true,
       })
-      return { folder: 'Drafts', uid, recipients }
+      return { folder: 'Drafts', uid, recipients, notes: [] }
     },
     moveEmail: notInDemo,
     setFlags: notInDemo,

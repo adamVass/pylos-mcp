@@ -81,7 +81,7 @@ export async function getEmail(
   })
 }
 
-/** shared with quoting a reply, so the quote is the body get_email shows */
+/** shared with quoting a reply, so a plain quote is the body get_email shows */
 export async function readBody(
   client: ImapFlow,
   uid: number,
@@ -248,7 +248,12 @@ export async function downloadPart(
  * because conversion and stripping can shrink a cut body back under the cap,
  * and the one byte past the limit tells a cut body from one ending exactly there.
  */
-async function downloadText(client: ImapFlow, uid: number, part: MessagePart, maxBodyKb: number): Promise<BodyText> {
+export async function downloadText(
+  client: ImapFlow,
+  uid: number,
+  part: MessagePart,
+  maxBodyKb: number,
+): Promise<BodyText> {
   const limit = readLimitBytes(maxBodyKb)
   const download = await downloadPart(client, uid, part.id, { maxBytes: limit + 1 }, MESSAGE_GONE)
 

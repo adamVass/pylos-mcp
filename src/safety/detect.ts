@@ -26,6 +26,8 @@ interface HtmlInspection {
   flag?: ContentFlag
   /** the capped document this walked, which is what the caller must convert */
   html: string
+  /** characters in hidden elements, whether or not they were flagged or dropped */
+  hiddenChars: number
 }
 
 type Mechanism = 'display:none' | 'visibility:hidden' | 'tiny font' | 'matching colors' | 'off-screen' | 'aria-hidden'
@@ -92,7 +94,7 @@ const HIDDEN_TEXT_FLOOR = 100
 const RAW_TEXT_ELEMENTS = new Set(['xmp', 'noscript', 'iframe', 'noembed', 'noframes', 'plaintext'])
 
 // Iterative, so pruning a hostile document cannot itself overflow the stack.
-function capDepth(root: ParentNode): void {
+export function capDepth(root: ParentNode): void {
   const pending: [ParentNode, number][] = [[root, 0]]
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
     const [parent, depth] = next
@@ -142,7 +144,7 @@ export function inspectHtml(html: string, opts: DetectOptions): HtmlInspection {
   walk(doc.children)
   const serialized = () => DomUtils.getOuterHTML(doc)
 
-  if (hiddenChars === 0) return { html: serialized() }
+  if (hiddenChars === 0) return { html: serialized(), hiddenChars }
   const how = [...mechanisms].join(', ')
 
   // Joined with a space and left un-collapsed, both deliberately. A run may span
@@ -162,10 +164,11 @@ export function inspectHtml(html: string, opts: DetectOptions): HtmlInspection {
   if (!opts.stripHiddenText) {
     // hidden instructions are never routine at any length, which is why an
     // escalation reads past the floor
-    if (escalations.length === 0 && hiddenChars < HIDDEN_TEXT_FLOOR) return { html: serialized() }
+    if (escalations.length === 0 && hiddenChars < HIDDEN_TEXT_FLOOR) return { html: serialized(), hiddenChars }
     return {
       flag: { detector: 'hidden_text', note: `${hiddenChars} hidden characters via ${how}${why}` },
       html: serialized(),
+      hiddenChars,
     }
   }
   // the floor governs the warning only: an owner who asked for hidden text to be
@@ -174,6 +177,7 @@ export function inspectHtml(html: string, opts: DetectOptions): HtmlInspection {
   return {
     flag: { detector: 'hidden_text', note: `${hiddenChars} hidden characters dropped (${how})${why}` },
     html: serialized(),
+    hiddenChars,
   }
 }
 

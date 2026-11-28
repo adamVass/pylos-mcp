@@ -240,7 +240,7 @@ it('create_draft stays honest when the server reports no uid', async () => {
     {},
     {
       async createDraft() {
-        return { folder: 'Drafts', uid: null, recipients: [] }
+        return { folder: 'Drafts', uid: null, recipients: [], notes: [] }
       },
     },
   )
@@ -274,7 +274,7 @@ it('create_draft passes in_reply_to and quote_original through and names the ori
   })
   expect(calls.createDraft?.[0]).toMatchObject({ inReplyTo: { folder: 'INBOX', uid: 42 }, quoteOriginal: true })
   expect(text).toBe(
-    'Draft saved to Drafts (uid 42) as a reply to INBOX uid 42. Recipients: none. Add them in your mail client before sending.',
+    'Draft saved to Drafts (uid 42) as a reply to INBOX uid 42. Recipients: none. Add them in your mail client before sending. The original hid at least 3 characters, and they travel with the quote.',
   )
 })
 

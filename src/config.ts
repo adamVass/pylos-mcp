@@ -26,6 +26,7 @@ export interface Config {
   sendSaveCopy: boolean
   sendConfirm: boolean
   draftsNoRecipients: boolean
+  quoteFormat: 'plain' | 'original'
   tlsCaFile?: string
   authservIds: string[] // lowercase, compared and never interpreted
   detect: DetectOptions
@@ -337,6 +338,11 @@ export function prepareConfig(rawEnv: Record<string, string | undefined>): {
 
   const draftsNoRecipients = booleanEnv(env, 'DRAFTS_NO_RECIPIENTS', false)
 
+  const quoteFormat = (env.QUOTE_FORMAT ?? 'plain').trim().toLowerCase()
+  if (quoteFormat !== 'plain' && quoteFormat !== 'original') {
+    throw new ConfigError(`QUOTE_FORMAT must be "plain" or "original", got "${env.QUOTE_FORMAT}"`)
+  }
+
   // pipes, not commas: a phrase may contain a comma, and phrases are the whole
   // point of this variable
   const extraPatterns = listEnv(env.FLAG_EXTRA_PATTERNS, '|') ?? []
@@ -389,6 +395,7 @@ export function prepareConfig(rawEnv: Record<string, string | undefined>): {
     sendSaveCopy,
     sendConfirm,
     draftsNoRecipients,
+    quoteFormat,
     tlsCaFile,
     authservIds,
     detect,

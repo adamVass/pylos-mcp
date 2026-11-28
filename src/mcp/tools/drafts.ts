@@ -31,7 +31,7 @@ export function registerDraftTools(server: McpServer, accounts: Account[]): void
     const { name, core } = pick(accounts, args)
     return run(async () => {
       const saved = await core.createDraft({ ...toComposeArgs(args), to: args.to, cc: args.cc })
-      return renderDraftSaved(saved.folder, saved.uid, saved.recipients, args.in_reply_to)
+      return renderDraftSaved(saved.folder, saved.uid, saved.recipients, args.in_reply_to, saved.notes)
     }, name)
   }
 

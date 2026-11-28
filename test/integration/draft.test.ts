@@ -35,6 +35,7 @@ describe('createDraft against a local Dovecot container', () => {
   let uidBig = 0
   let uidOriginal = 0
   let uidLatin1 = 0
+  let uidHtml = 0
 
   let preexistingDraftUids = new Set<number>()
 
@@ -84,6 +85,22 @@ describe('createDraft against a local Dovecot container', () => {
       references: ['<root@x.example>', '<mid@x.example>', '<parent@x.example>'],
     })
 
+    const htmlOriginal = await build({
+      ...common,
+      subject: 'the formatted original',
+      html: '<html><head><style>p{color:red}</style></head><body><p>formatted <b>text</b></p><img src="cid:logo@x.example"></body></html>',
+      messageId: '<formatted@x.example>',
+      attachments: [
+        {
+          cid: 'logo@x.example',
+          filename: false,
+          content: Buffer.alloc(200, 7),
+          contentType: 'image/png',
+          contentDisposition: 'inline',
+        },
+      ],
+    })
+
     const latin1 = Buffer.concat([
       Buffer.from(
         [
@@ -114,6 +131,7 @@ describe('createDraft against a local Dovecot container', () => {
       [big, (uid: number) => (uidBig = uid)],
       [original, (uid: number) => (uidOriginal = uid)],
       [latin1, (uid: number) => (uidLatin1 = uid)],
+      [htmlOriginal, (uid: number) => (uidHtml = uid)],
     ] as const) {
       const result = await seeder.append(FOLDER, message, [])
       if (!result || result.uid === undefined) throw new Error(`APPEND to ${FOLDER} returned no UID`)
@@ -314,6 +332,35 @@ describe('createDraft against a local Dovecot container', () => {
     expect(parsed.inReplyTo).toBe('<original@x.example>')
     expect(parsed.text).toMatch(/^my answer\n\nOn .+ GMT, Sender Name <sender@x\.example> wrote:\n> please reply\n?$/)
   })
+
+  itIntegration(
+    'QUOTE_FORMAT=original saves a multipart/related draft whose text part is the plain quote',
+    async () => {
+      const result = await draft(
+        {
+          subject: 'Re: the formatted original',
+          body: 'my answer',
+          to: ['sender@x.example'],
+          inReplyTo: { folder: FOLDER, uid: uidHtml },
+          quoteOriginal: true,
+        },
+        testConfig({ QUOTE_FORMAT: 'original' }),
+      )
+
+      const source = await sourceOf(seeder!, DRAFTS, result.uid!)
+      expect(source.toString()).toContain('multipart/related')
+      const parsed = await simpleParser(source)
+      expect(parsed.text).toMatch(
+        /^my answer\n\nOn .+ GMT, Sender Name <sender@x\.example> wrote:\n> formatted text\n?$/,
+      )
+      expect(parsed.html).toContain('<style>p{color:red}</style>')
+      expect(parsed.html).toContain('<img src="data:image/png;base64,')
+      expect(parsed.attachments.map((a) => [a.cid, a.filename])).toEqual([['logo@x.example', undefined]])
+      expect(result.notes).toEqual([
+        "The quote keeps the original's formatting and images, and its images may load from the internet when the draft is opened.",
+      ])
+    },
+  )
 
   itIntegration('a reply to a message that is gone saves nothing', async () => {
     const before = await draftCount()

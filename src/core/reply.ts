@@ -1,12 +1,13 @@
 import type { MessageEnvelopeObject } from 'imapflow'
 import { ToolError } from '../errors.js'
 import type { QuoteSource } from '../safety/outgoing.js'
-import { makeUntrusted } from '../safety/untrusted.js'
+import { makeUntrusted, type UntrustedText } from '../safety/untrusted.js'
 import { formatAddress } from './address.js'
 import type { ImapSession } from './client.js'
+import { BYTES_PER_KB } from '../safety/limits.js'
 import { HEADER_PART, headerValues, wasCut } from './headers.js'
-import { readBody } from './message.js'
-import { leafParts } from './parts.js'
+import { downloadText, readBody } from './message.js'
+import { inlineImages, type InlineImage, leafParts, quotableHtml } from './parts.js'
 
 export interface ReplyRef {
   folder: string
@@ -68,6 +69,14 @@ export async function readReplyHeaders(session: ImapSession, ref: ReplyRef): Pro
   return threadHeaders(original.headers ?? Buffer.alloc(0))
 }
 
+export interface QuotedOriginal {
+  headers: ReplyHeaders
+  quote: QuoteSource
+  html?: { body: UntrustedText; images: InlineImage[] }
+  /** why `html` is missing, as the clause that follows "because" in the draft's note */
+  htmlFallback?: string
+}
+
 /**
  * The participant check narrows accidental disclosure and is not a gate: the
  * envelope is the original sender's text, and SEND_ALLOWLIST stays the gate.
@@ -77,7 +86,8 @@ export async function readQuotedOriginal(
   ref: ReplyRef,
   recipients: string[],
   self: string,
-): Promise<{ headers: ReplyHeaders; quote: QuoteSource }> {
+  wantHtml = false,
+): Promise<QuotedOriginal> {
   return session.withMailbox(ref.folder, async (client) => {
     const original = await client.fetchOne(
       String(ref.uid),
@@ -95,15 +105,23 @@ export async function readQuotedOriginal(
         `the original is longer than ${QUOTE_READ_KB} kB, too long to quote whole. Nothing was saved or sent. Leave quote_original off and quote the relevant part in the body`,
       )
     }
-    return {
-      headers,
-      quote: {
-        from: makeUntrusted(formatAddress(original.envelope?.from?.[0])),
-        sent: original.envelope?.date ?? null,
-        body: makeUntrusted(body.text),
-        bodyIsHtml: body.isHtml,
-      },
+    const quote = {
+      from: makeUntrusted(formatAddress(original.envelope?.from?.[0])),
+      sent: original.envelope?.date ?? null,
+      body: makeUntrusted(body.text),
+      bodyIsHtml: body.isHtml,
     }
+    if (!wantHtml) return { headers, quote }
+
+    const parts = leafParts(original.bodyStructure)
+    const htmlPart = quotableHtml(parts)
+    const tooBig = `its HTML is over ${QUOTE_READ_KB} kB`
+    if (!htmlPart) return { headers, quote, htmlFallback: 'it has no HTML version' }
+    if ((htmlPart.node.size ?? 0) > QUOTE_READ_KB * BYTES_PER_KB) return { headers, quote, htmlFallback: tooBig }
+
+    const html = await downloadText(client, original.uid, htmlPart, QUOTE_READ_KB)
+    if (html.cutShort) return { headers, quote, htmlFallback: tooBig }
+    return { headers, quote, html: { body: makeUntrusted(html.text), images: inlineImages(parts) } }
   })
 }
 

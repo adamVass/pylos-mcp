@@ -26,7 +26,8 @@
         "SEND_ALLOWLIST": "${user_config.send_allowlist}",
         "IMAP_HOST": "${user_config.imap_host}",
         "SMTP_HOST": "${user_config.smtp_host}",
-        "DOWNLOAD_DIR": "${user_config.download_dir}"
+        "DOWNLOAD_DIR": "${user_config.download_dir}",
+        "QUOTE_FORMAT": "${user_config.quote_format}"
       }
     }
   },
@@ -90,6 +91,13 @@
       "description": "Where attachments are saved. Defaults to Downloads.",
       "required": false,
       "default": ""
+    },
+    "quote_format": {
+      "type": "string",
+      "title": "Quote format",
+      "description": "How reply drafts quote the original. plain quotes its text. original keeps its formatting and images, as your mail client does.",
+      "required": false,
+      "default": "plain"
     }
   }
 }

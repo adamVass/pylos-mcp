@@ -36,10 +36,13 @@ export function renderQuote(q: QuoteSource, detect: DetectOptions): string {
     .trimEnd()
     .split('\n')
     .map((l) => (l === '' ? '>' : `> ${l}`))
+  return [attribution(q), ...lines].join('\n')
+}
+
+export function attribution(q: QuoteSource): string {
   const sent = q.sent === null ? null : new Date(q.sent)
   const date = sent && !Number.isNaN(sent.getTime()) ? sent.toUTCString() : 'an unknown date'
-  const from = presentLine(q.from) || 'the sender'
-  return [`On ${date}, ${from} wrote:`, ...lines].join('\n')
+  return `On ${date}, ${presentLine(q.from) || 'the sender'} wrote:`
 }
 
 /** everything the account owner is shown before a send under SEND_CONFIRM */

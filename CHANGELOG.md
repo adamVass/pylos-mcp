@@ -6,6 +6,7 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 ### Added
 
+- `QUOTE_FORMAT=original` makes reply drafts quote the original as it was, with its formatting, fonts and embedded images, so the reply looks like the rest of the thread in your mail client. The assistant still reads only plain text, and the draft result says when the original hid text, which then travels along as in any normal reply. It falls back to a plain quote, with a note, when the original has no HTML version or is too large. `send_email` keeps the plain quote. The default, `plain`, is unchanged.
 - A prerelease tag such as `v1.5.0-rc.1` publishes to npm under `next`, skips the MCP registry and marks its GitHub release as a pre-release.
 
 ## [1.4.1] - 2026-11-24

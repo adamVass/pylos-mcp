@@ -328,13 +328,16 @@ export function renderDraftSaved(
   uid: number | null,
   recipients: string[],
   replyTo?: MessageRef,
+  notes: string[] = [],
 ): string {
   const where = uid === null ? `${line(folder)} (the server reported no uid)` : `${line(folder)} (uid ${uid})`
   const saved = `Draft saved to ${where}${replyClause(replyTo)}.`
 
-  return recipients.length > 0
-    ? `${saved} Recipients: ${recipients.map(line).join(', ')}. Review them in your mail client before sending.`
-    : `${saved} Recipients: none. Add them in your mail client before sending.`
+  const result =
+    recipients.length > 0
+      ? `${saved} Recipients: ${recipients.map(line).join(', ')}. Review them in your mail client before sending.`
+      : `${saved} Recipients: none. Add them in your mail client before sending.`
+  return [result, ...notes].join(' ')
 }
 
 export type SentCopy = { status: 'saved'; folder: string } | { status: 'failed' } | { status: 'off' }
