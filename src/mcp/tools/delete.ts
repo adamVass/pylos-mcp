@@ -1,4 +1,5 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
+import { z } from 'zod'
 import type { Account } from '../../core/api.js'
 import { renderDeleted } from '../../safety/render.js'
 import { accountField, pick } from '../accounts.js'
@@ -12,7 +13,7 @@ export function registerDeleteTools(server: McpServer, accounts: Account[]): voi
       description:
         'Move a message to the Trash folder. This never erases the message: it stays in Trash until removed ' +
         'some other way, from your mail client.',
-      inputSchema: { folder, uid, ...accountField(accounts) },
+      inputSchema: z.object({ folder, uid, ...accountField(accounts) }),
       // destructive despite keeping the message: it still leaves the folder the owner filed it in
       annotations: {
         readOnlyHint: false,

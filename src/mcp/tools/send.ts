@@ -1,6 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { RequestHandlerExtra } from '@modelcontextprotocol/sdk/shared/protocol.js'
-import type { ServerNotification, ServerRequest } from '@modelcontextprotocol/sdk/types.js'
+import type { McpServer, ServerContext } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { Account } from '../../core/api.js'
 import type { Confirm } from '../../core/smtp.js'
@@ -41,15 +39,12 @@ function reviewClause(sendConfirm: boolean): string {
 }
 
 /** undefined when the client cannot show a form, which core turns into a refusal */
-function ownerConfirmation(
-  server: McpServer,
-  extra: RequestHandlerExtra<ServerRequest, ServerNotification>,
-): Confirm | undefined {
+function ownerConfirmation(server: McpServer, ctx: ServerContext): Confirm | undefined {
   if (!server.server.getClientCapabilities()?.elicitation?.form) return undefined
   return async (proposal) => {
     const answer = await server.server.elicitInput(
       { mode: 'form', message: renderConfirmation(proposal), requestedSchema: { type: 'object', properties: {} } },
-      { timeout: CONFIRM_TIMEOUT_MS, signal: extra.signal, relatedRequestId: extra.requestId },
+      { timeout: CONFIRM_TIMEOUT_MS, signal: ctx.mcpReq.signal, relatedRequestId: ctx.mcpReq.id },
     )
     return answer.action === 'accept'
   }
@@ -70,12 +65,12 @@ export function registerSendTools(server: McpServer, accounts: Account[]): void 
         'Send an email. This transmits the message to external recipients immediately through the ' +
         `configured SMTP server. It cannot be recalled, and ${reviewClause(sendConfirm)}. Prefer create_draft ` +
         `unless the account owner has asked for the message to go out now. ${cap} ${policy} ${REPLY_NOTE}`,
-      inputSchema: {
+      inputSchema: z.object({
         to: z.array(address()).min(1).max(MAX_RECIPIENTS).describe('Recipients. At least one is required.'),
         cc: z.array(address()).max(MAX_RECIPIENTS).optional(),
         ...composeFields,
         ...accountField(accounts),
-      },
+      }),
       // the only tool whose effect cannot be undone from a mail client, so it
       // carries both hints a client would use to insist on a human first
       annotations: {
@@ -85,12 +80,12 @@ export function registerSendTools(server: McpServer, accounts: Account[]): void 
         openWorldHint: true,
       },
     },
-    (args, extra) => {
+    (args, ctx) => {
       const { name, core } = pick(accounts, args)
       return run(async () => {
         const sent = await core.sendEmail(
           { ...toComposeArgs(args), to: args.to, cc: args.cc },
-          ownerConfirmation(server, extra),
+          ownerConfirmation(server, ctx),
         )
         return renderSent(
           sent.accepted,

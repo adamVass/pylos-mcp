@@ -29,11 +29,6 @@ export const uid = z.number().int().positive()
 // `.email()` is doing security work, not validation politeness: it keeps a
 // carriage return out of an address and therefore out of the envelope and the
 // headers built from it.
-//
-// A factory rather than a shared instance, because the SDK's JSON Schema
-// conversion deduplicates by identity: one instance used twice makes the second
-// occurrence a `$ref` into the first, and a client that does not resolve internal
-// references then sees `cc` with no `format: "email"` on it at all.
 export const address = (): z.ZodString => z.string().email()
 
 const attachment = z.object({
@@ -48,8 +43,6 @@ const attachments = z
   .optional()
   .describe('Attachments are taken from messages already in the mailbox, by folder, uid and part id.')
 
-// `.describe` returns fresh instances, so the SDK's identity dedup cannot turn
-// these into a $ref into `attachment` within the same tool schema
 const replyRef = z.object({
   folder: folder.describe('Folder of the message being answered.'),
   uid: uid.describe('Uid of the message being answered.'),

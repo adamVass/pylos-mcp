@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { Client } from '@modelcontextprotocol/client'
+import { InMemoryTransport } from '@modelcontextprotocol/server'
 import { loadConfig } from '../../src/config.js'
 import type { CoreApi } from '../../src/core/api.js'
 import { buildServer } from '../../src/mcp/server.js'
@@ -20,7 +20,8 @@ async function listedTools(env: Record<string, string>) {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
   try {
-    const { tools } = await client.listTools()
+    // the in-memory transport skips serialization, and the snapshot should pin the wire
+    const { tools } = JSON.parse(JSON.stringify(await client.listTools())) as Awaited<ReturnType<Client['listTools']>>
     return [...tools].sort((a, b) => a.name.localeCompare(b.name))
   } finally {
     await client.close()

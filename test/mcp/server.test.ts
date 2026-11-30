@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { type CallToolResult, ElicitRequestSchema } from '@modelcontextprotocol/sdk/types.js'
+import { Client } from '@modelcontextprotocol/client'
+import { InMemoryTransport } from '@modelcontextprotocol/server'
+import type { CallToolResult } from '@modelcontextprotocol/client'
 import { loadConfig } from '../../src/config.js'
 import { makeCoreApi, type CoreApi } from '../../src/core/api.js'
 import { ImapSession } from '../../src/core/client.js'
@@ -76,8 +76,10 @@ it.each([
 
 it('calling a tool that was never registered fails as unknown', async () => {
   const { client } = await startServer({ CAPABILITIES: 'read' })
-  const result = await call(client, 'create_draft', { subject: 's', body: 'b' })
-  expect(result.isError).toBe(true)
+  await expect(call(client, 'create_draft', { subject: 's', body: 'b' })).rejects.toMatchObject({
+    code: -32602,
+    message: expect.stringContaining('Tool create_draft not found'),
+  })
 })
 
 const EVERY_TIER = { CAPABILITIES: 'drafts,manage,delete,send,sieve-read', SMTP_HOST: 'localhost' }
@@ -409,7 +411,7 @@ it.each([
 ] as const)("send_email shows core's proposal in a dialog, and %s reaches core as %s", async (action, expected) => {
   const shown: string[] = []
   const client = new Client({ name: 'test-client', version: '0.0.0' }, { capabilities: { elicitation: {} } })
-  client.setRequestHandler(ElicitRequestSchema, async (request) => {
+  client.setRequestHandler('elicitation/create', async (request) => {
     shown.push(request.params.message)
     return { action }
   })
@@ -434,7 +436,7 @@ it('the dialog waits ten minutes for an answer, not the SDK default of one', asy
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   try {
     const client = new Client({ name: 'test-client', version: '0.0.0' }, { capabilities: { elicitation: {} } })
-    client.setRequestHandler(ElicitRequestSchema, () => new Promise(() => {}))
+    client.setRequestHandler('elicitation/create', () => new Promise(() => {}))
     let outcome = 'pending'
     const { client: connected } = await startServer(
       { ...SEND_ENV, SEND_CONFIRM: 'true' },
@@ -453,7 +455,6 @@ it('the dialog waits ten minutes for an answer, not the SDK default of one', asy
     )
     const sending = connected.callTool(
       { name: 'send_email', arguments: { to: ['a@x.example'], subject: 's', body: 'b' } },
-      undefined,
       { timeout: 60 * 60_000 },
     )
     await vi.advanceTimersByTimeAsync(9 * 60_000)

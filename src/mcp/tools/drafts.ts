@@ -1,5 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import type { CallToolResult, McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { Account } from '../../core/api.js'
 import { renderDraftSaved } from '../../safety/render.js'
@@ -46,7 +45,7 @@ export function registerDraftTools(server: McpServer, accounts: Account[]): void
           `${REVIEWED_BY_A_PERSON} ${REPLY_NOTE}`,
       inputSchema: draftsNoRecipients
         ? z.object({ ...composeFields, ...account }).strict()
-        : { ...composeFields, ...recipients, ...account },
+        : z.object({ ...composeFields, ...recipients, ...account }),
       annotations: DRAFT_ANNOTATIONS,
     },
     handler,

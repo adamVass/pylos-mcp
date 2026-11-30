@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { Account } from '../../core/api.js'
 import { ToolError } from '../../errors.js'
@@ -15,12 +15,12 @@ export function registerManageTools(server: McpServer, accounts: Account[]): voi
       description:
         'Move a message to another folder in the same mailbox. Succeeds only once the server confirms the ' +
         'move; the message is left untouched if the destination folder does not exist.',
-      inputSchema: {
+      inputSchema: z.object({
         folder,
         uid,
         destination: z.string().min(1).describe('Folder to move the message into. Must already exist.'),
         ...account,
-      },
+      }),
       // IMAP never reuses a uid within a mailbox, so a repeat call finds nothing
       // to move and leaves the mailbox exactly as the first call left it
       annotations: {
@@ -43,13 +43,13 @@ export function registerManageTools(server: McpServer, accounts: Account[]): voi
     'set_flags',
     {
       description: 'Mark a message read/unread and/or flagged/unflagged. Provide at least one of seen or flagged.',
-      inputSchema: {
+      inputSchema: z.object({
         folder,
         uid,
         seen: z.boolean().optional().describe('true marks the message read, false marks it unread.'),
         flagged: z.boolean().optional().describe('true flags the message, false clears the flag.'),
         ...account,
-      },
+      }),
       annotations: {
         readOnlyHint: false,
         destructiveHint: false,

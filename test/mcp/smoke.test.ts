@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, expect, it } from 'vitest'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const ENTRY = path.join(ROOT, 'dist/index.js')
@@ -61,6 +61,25 @@ it('lists the default six tools over real stdio without connecting to IMAP', asy
     await client.close()
   }
 }, 15_000)
+
+// Clients that speak the 2026-07-28 protocol fall back to initialize on this
+// answer, and the confirmation dialog only works there for now
+it('answers server/discover as unknown, so clients stay on the initialize handshake', async () => {
+  const child = spawn(process.execPath, [ENTRY, '--demo'], { env: {}, stdio: ['pipe', 'pipe', 'ignore'] })
+  const reply = new Promise<string>((resolve) => {
+    let out = ''
+    child.stdout.on('data', (chunk: Buffer) => {
+      out += chunk.toString('utf8')
+      if (out.includes('\n')) resolve(out.split('\n')[0])
+    })
+  })
+  child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'server/discover', params: {} })}\n`)
+  try {
+    expect(JSON.parse(await reply)).toMatchObject({ id: 1, error: { code: -32601 } })
+  } finally {
+    child.kill()
+  }
+}, 10_000)
 
 it('exits nonzero and names the missing variable when EMAIL_USER is absent', async () => {
   const child = spawn(process.execPath, [ENTRY], {

@@ -1,4 +1,4 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { Account } from '../../core/api.js'
 import {
@@ -23,7 +23,7 @@ export function registerReadTools(server: McpServer, accounts: Account[]): void 
     'search_emails',
     {
       description: `Search the mailbox. Returns metadata only (no message bodies), most recently added first. ${CONTENT_IS_DATA} ${FENCE_TAG_NOTE}`,
-      inputSchema: {
+      inputSchema: z.object({
         folder: folder.optional().describe('Folder to search. Defaults to INBOX.'),
         query: z.string().min(1).optional().describe('Free text searched across the whole message by the server.'),
         from: z.string().min(1).optional(),
@@ -36,7 +36,7 @@ export function registerReadTools(server: McpServer, accounts: Account[]): void 
         limit: z.number().int().min(1).max(MAX_SEARCH_RESULTS).default(DEFAULT_SEARCH_RESULTS),
         offset: z.number().int().min(0).default(0),
         ...account,
-      },
+      }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) => {
@@ -69,7 +69,7 @@ export function registerReadTools(server: McpServer, accounts: Account[]): void 
         'Suspicious content (hidden text, instruction-like phrases in the body, subject, sender or attachment names, ' +
         'long encoded runs, a Reply-To or display name on another domain, words mixing Latin with lookalike letters) is noted on a Warnings line. ' +
         `${CONTENT_IS_DATA} ${FENCE_TAG_NOTE}`,
-      inputSchema: { folder, uid, ...account },
+      inputSchema: z.object({ folder, uid, ...account }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) => {
@@ -86,7 +86,7 @@ export function registerReadTools(server: McpServer, accounts: Account[]): void 
         'Message-ID, In-Reply-To and References headers in its own folder, INBOX and Sent. Metadata only, oldest ' +
         `first, each message once, at most ${MAX_THREAD_MESSAGES} (the newest). Read a message with get_email. ` +
         `${CONTENT_IS_DATA} ${FENCE_TAG_NOTE}`,
-      inputSchema: { folder, uid, ...account },
+      inputSchema: z.object({ folder, uid, ...account }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) => {
@@ -102,12 +102,12 @@ export function registerReadTools(server: McpServer, accounts: Account[]): void 
         'Download one attachment to the configured download directory and report where it landed. ' +
         'The file is written to disk, and its bytes are never read into this conversation. ' +
         FENCE_TAG_NOTE,
-      inputSchema: {
+      inputSchema: z.object({
         folder,
         uid,
         part_id: z.string().min(1).describe('Part id as listed by get_email for this message.'),
         ...account,
-      },
+      }),
       // not idempotent, because uniquePath never overwrites, so calling it twice
       // leaves two files rather than one
       annotations: {
@@ -130,7 +130,7 @@ export function registerReadTools(server: McpServer, accounts: Account[]): void 
     'list_folders',
     {
       description: `List the mailbox folders with their message counts. ${FENCE_TAG_NOTE}`,
-      inputSchema: { ...account },
+      inputSchema: z.object({ ...account }),
       annotations: READ_ONLY_ANNOTATIONS,
     },
     (args) => {

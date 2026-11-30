@@ -9,6 +9,10 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 - `QUOTE_FORMAT=original` makes reply drafts quote the original as it was, with its formatting, fonts and embedded images, so the reply looks like the rest of the thread in your mail client. The assistant still reads only plain text, and the draft result says when the original hid text, which then travels along as in any normal reply. It falls back to a plain quote, with a note, when the original has no HTML version or is too large. `send_email` keeps the plain quote. The default, `plain`, is unchanged.
 - A prerelease tag such as `v1.5.0-rc.1` publishes to npm under `next`, skips the MCP registry and marks its GitHub release as a pre-release.
 
+### Changed
+
+- A smaller install, from about 130 packages to about 40. Version 2 of the MCP SDK leaves out the web server parts pylos never used, which were behind nearly every dependency security alert. Tools, settings and behavior are unchanged.
+
 ## [1.4.1] - 2026-11-24
 
 ### Fixed
