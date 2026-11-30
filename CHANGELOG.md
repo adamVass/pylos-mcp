@@ -6,7 +6,7 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 ### Added
 
-- A `plugin/` folder with a Claude Code plugin for Anthropic's plugin directory. It sets pylos up through a settings form and keeps the password in the system credential store.
+- A Claude Code plugin, installed with `/plugin install pylos-mcp --marketplace adamVass/pylos-mcp`. It sets pylos up through a settings form and keeps the password in the system credential store.
 
 ## [1.6.0] - 2026-11-30
 

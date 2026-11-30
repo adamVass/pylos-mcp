@@ -61,7 +61,13 @@ pylos-mcp connects to your mail provider, and with Outlook to Microsoft's sign i
 
 **Claude Desktop.** Download [pylos-mcp.mcpb](https://github.com/adamVass/pylos-mcp/releases/latest/download/pylos-mcp.mcpb), open it, and fill in the form Desktop shows.
 
-**Claude Code.** `--scope user` makes it available in every project. `EMAIL_PASSWORD_CMD` keeps the password out of your shell history and Claude's config: it runs a command that prints the password, here a macOS keychain lookup. Store the password there first with `security add-generic-password -s pylos-mcp -a you@example.com -w`, which asks for it.
+**Claude Code.** The plugin asks for your settings in a form and keeps the password in your system's credential store.
+
+```
+/plugin install pylos-mcp --marketplace adamVass/pylos-mcp
+```
+
+To keep the password in your own keychain instead, add the server by hand. `--scope user` makes it available in every project. `EMAIL_PASSWORD_CMD` keeps the password out of your shell history and Claude's config: it runs a command that prints the password, here a macOS keychain lookup. Store the password there first with `security add-generic-password -s pylos-mcp -a you@example.com -w`, which asks for it.
 
 ```sh
 claude mcp add pylos-mcp --scope user -e PROVIDER=gmail -e EMAIL_USER=you@example.com \

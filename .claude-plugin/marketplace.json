@@ -1,0 +1,15 @@
+{
+  "name": "pylos-mcp",
+  "description": "pylos-mcp, an email MCP server hardened against prompt injection",
+  "owner": {
+    "name": "Adam Vass",
+    "url": "https://github.com/adamVass"
+  },
+  "plugins": [
+    {
+      "name": "pylos-mcp",
+      "source": "./plugin",
+      "description": "Email MCP server for Gmail, Outlook and any IMAP mailbox, hardened against prompt injection"
+    }
+  ]
+}

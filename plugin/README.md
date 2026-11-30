@@ -6,6 +6,10 @@ Warnings: `sender_mismatch`, `hidden_text`, `instruction_patterns`, `mixed_scrip
 
 Reads and drafts by default. Sending starts off. No bcc anywhere.
 
+```
+/plugin install pylos-mcp --marketplace adamVass/pylos-mcp
+```
+
 ## What this plugin runs and sends
 
 The plugin starts `pylos-mcp` from npm at the version this plugin pins, which needs Node.js 22 or newer. It connects only to your provider's IMAP and SMTP servers, plus Microsoft's sign-in for Outlook and Microsoft 365. pylos sends nothing anywhere else. Claude Code keeps your password in the system credential store, and it reaches only your mail server.
