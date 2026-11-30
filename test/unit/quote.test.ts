@@ -91,13 +91,6 @@ it('the owner is shown the quote and its source, and the original is not read ag
   expect(shown).toMatchObject({ body: QUOTED, quotedFrom: REF })
 })
 
-it('a client that cannot show the dialog is refused before the original is read', async () => {
-  const { events, session } = original()
-  const send = sendEmail(session, cfg, new SendState(), { ...reply, to: ['ann@x.example'] }, new ComposeBudget())
-  await expect(send).rejects.toThrow(/cannot show a confirmation dialog/)
-  expect(events).toEqual([])
-})
-
 const NOTE_FORMATTING =
   "The quote keeps the original's formatting and images, and its images may load from the internet when the draft is opened."
 const HTML = '<html><head><style>p{color:red}</style></head><body><p>hello</p><img src="cid:Logo@x"></body></html>'

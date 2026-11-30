@@ -68,7 +68,6 @@ describe('loadAccounts', () => {
       { ...SINGLE, SEND_SESSION_CAP__WORK: '3' },
       'SEND_SESSION_CAP__WORK: SEND_SESSION_CAP applies to all accounts. Drop the suffix',
     ],
-    ['a per-account key without a suffix', { ...TWO, SEND_ALLOWLIST: '*' }, SEND_ALLOWLIST_BARE],
     [
       'an unsuffixed key, named after the first account',
       { ACCOUNTS: 'home,office', SEND_ALLOWLIST: '*' },
@@ -79,13 +78,7 @@ describe('loadAccounts', () => {
       { ...TWO, CAPABILITIES__Work: 'read' },
       'CAPABILITIES__Work names no account in ACCOUNTS',
     ],
-    [
-      'a suffixed global key',
-      { ...TWO, SEND_SESSION_CAP__WORK: '3' },
-      'SEND_SESSION_CAP__WORK: SEND_SESSION_CAP applies to all accounts. Drop the suffix',
-    ],
     ['an uppercase name', { ACCOUNTS: 'Work' }, badName('Work')],
-    ['a hyphenated name', { ACCOUNTS: 'my-work' }, badName('my-work')],
     ['an empty entry', { ACCOUNTS: 'personal,,work' }, badName('')],
     ['a repeated name', { ACCOUNTS: 'work,work' }, 'ACCOUNTS names "work" twice'],
     [

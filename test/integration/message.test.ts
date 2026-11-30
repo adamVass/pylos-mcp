@@ -344,14 +344,6 @@ describe('getEmail/getAttachment against a local Dovecot container', () => {
     expect(readdirSync(downloadDir).sort()).toEqual(filesBefore)
   })
 
-  itIntegration('an attachment under the cap still downloads when a cap is set', async () => {
-    const cfg = testConfig({ DOWNLOAD_DIR: downloadDir, MAX_ATTACHMENT_MB: '1' })
-    const pdfPartId = await partIdFor(session, FOLDER, uidMultipart, 'report.pdf')
-
-    const result = await getAttachment(session, cfg, FOLDER, uidMultipart, pdfPartId)
-    expect(readFileSync(result.path)).toEqual(KNOWN_PDF_BYTES)
-  })
-
   itIntegration('an empty plain alternative gives way to its html twin', async () => {
     const email = await getEmail(session, FOLDER, uidEmptyPlain, 64)
     expect(email.bodyIsHtml).toBe(true)

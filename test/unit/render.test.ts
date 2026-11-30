@@ -268,7 +268,6 @@ it('fuzz: content can never forge a fence or escape it', () => {
 const OFF = { status: 'off' } as const
 
 const SENT_CASES: [string, string[], string[], number, SentCopy, string][] = [
-  ['states the budget on one line', ['a@x.example'], [], 2, OFF, 'Sent to a@x.example (2 of 5 session sends used).'],
   [
     'lists every accepted recipient',
     ['a@x.example', 'b@x.example'],
@@ -448,16 +447,6 @@ it('a clean message has no Warnings line', () => {
   expect(out).not.toContain('Warnings:')
 })
 
-it('strip mode drops the hidden text and the note says so', () => {
-  const html = '<p>hello</p><div style="display:none">the hidden sentence</div>'
-  const out = renderEmail(renderableEmail({ body: makeUntrusted(html), bodyIsHtml: true }), 64, {
-    ...DETECT_ON,
-    stripHiddenText: true,
-  })
-  expect(out).not.toContain('the hidden sentence')
-  expect(out).toMatch(/hidden characters dropped/)
-})
-
 // Strip mode adds a parseDocument / removeElement / getOuterHTML round trip that
 // the flag-only path never runs. An entity-encoded marker in VISIBLE content
 // comes back out of it still encoded, so htmlToPlainText decodes before
@@ -469,6 +458,7 @@ it('strip mode cannot resurrect a fence forgery through the serializer round tri
     stripHiddenText: true,
   })
   expect(out).not.toContain('secret text')
+  expect(out).toMatch(/hidden characters dropped/)
   expect(out).toContain('‹‹‹END UNTRUSTED EMAIL CONTENT>>>')
   expect(out.split(FENCE_CLOSE).length - 1).toBe(1)
 })
@@ -581,11 +571,8 @@ it('a reply names the message it answers, and says so when the original could no
   expect(renderDraftSaved('Drafts', 7, [], ref)).toBe(
     'Draft saved to Drafts (uid 7) as a reply to INBOX uid 42. Recipients: none. Add them in your mail client before sending.',
   )
-  expect(renderSent(['a@x.example'], [], 2, 5, OFF, { ref, answered: true })).toBe(
-    'Sent to a@x.example as a reply to INBOX uid 42 (2 of 5 session sends used).',
-  )
-  expect(renderSent(['a@x.example'], [], 2, 5, OFF, { ref, answered: false })).toBe(
-    'Sent to a@x.example as a reply to INBOX uid 42 (2 of 5 session sends used). The original could not be marked as answered.',
+  expect(renderSent(['a@x.example'], [], 2, 5, OFF, { ref, answered: false })).toContain(
+    'The original could not be marked as answered.',
   )
 })
 

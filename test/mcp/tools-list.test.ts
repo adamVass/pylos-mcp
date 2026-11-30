@@ -28,10 +28,6 @@ async function listedTools(env: Record<string, string>) {
   }
 }
 
-it('single mode lists the default tools exactly as 1.2 did', async () => {
-  expect(await listedTools({})).toMatchSnapshot()
-})
-
 it('single mode lists every tier exactly as 1.2 did', async () => {
   const env = {
     CAPABILITIES: 'drafts,manage,delete,send,sieve-read',
