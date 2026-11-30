@@ -1,0 +1,97 @@
+{
+  "name": "pylos-mcp",
+  "displayName": "pylos-mcp",
+  "version": "1.6.0",
+  "description": "Email MCP server for Gmail, Outlook and any IMAP mailbox, hardened against prompt injection",
+  "author": { "name": "Adam Vass", "url": "https://github.com/adamVass" },
+  "homepage": "https://github.com/adamVass/pylos-mcp#readme",
+  "repository": "https://github.com/adamVass/pylos-mcp",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "documentationUrl": "https://github.com/adamVass/pylos-mcp#readme",
+  "supportUrl": "https://github.com/adamVass/pylos-mcp/issues",
+  "privacyPolicyUrl": "https://github.com/adamVass/pylos-mcp#privacy",
+  "network": { "hosts": ["registry.npmjs.org", "login.microsoftonline.com"] },
+  "userConfig": {
+    "provider": {
+      "type": "string",
+      "title": "Provider",
+      "description": "One of outlook, gmail, icloud, yahoo, gmx, fastmail, mailbox.org or posteo. Leave blank for other servers and fill in the IMAP host.",
+      "required": false,
+      "default": ""
+    },
+    "email": {
+      "type": "string",
+      "title": "Email address",
+      "description": "The account to read.",
+      "required": true
+    },
+    "password": {
+      "type": "string",
+      "title": "App password",
+      "description": "An app password for the account. Leave blank for outlook, which signs in through the browser.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    },
+    "capabilities": {
+      "type": "string",
+      "title": "Capabilities",
+      "description": "Comma-separated tiers beyond reading: drafts, manage, send, delete, sieve-read.",
+      "default": "drafts",
+      "required": false
+    },
+    "send_allowlist": {
+      "type": "string",
+      "title": "Send allowlist",
+      "description": "Who send may address: addresses or *@domain, comma-separated, or * for anyone. Sending stays closed without it.",
+      "required": false,
+      "default": ""
+    },
+    "imap_host": {
+      "type": "string",
+      "title": "IMAP host",
+      "description": "Only for servers without a provider preset.",
+      "required": false,
+      "default": ""
+    },
+    "smtp_host": {
+      "type": "string",
+      "title": "SMTP host",
+      "description": "Only for servers without a provider preset, and only when send is enabled.",
+      "required": false,
+      "default": ""
+    },
+    "download_dir": {
+      "type": "directory",
+      "title": "Download folder",
+      "description": "Where attachments are saved. Defaults to Downloads.",
+      "required": false,
+      "default": ""
+    },
+    "quote_format": {
+      "type": "string",
+      "title": "Quote format",
+      "description": "How reply drafts quote the original. plain quotes its text. original keeps its formatting and images, as your mail client does.",
+      "required": false,
+      "default": "plain"
+    }
+  },
+  "mcpServers": {
+    "pylos-mcp": {
+      "command": "npx",
+      "args": ["-y", "pylos-mcp@1.6.0"],
+      "env": {
+        "PROVIDER": "${user_config.provider}",
+        "EMAIL_USER": "${user_config.email}",
+        "EMAIL_PASSWORD": "${user_config.password}",
+        "CAPABILITIES": "${user_config.capabilities}",
+        "SEND_ALLOWLIST": "${user_config.send_allowlist}",
+        "IMAP_HOST": "${user_config.imap_host}",
+        "SMTP_HOST": "${user_config.smtp_host}",
+        "DOWNLOAD_DIR": "${user_config.download_dir}",
+        "QUOTE_FORMAT": "${user_config.quote_format}"
+      }
+    }
+  }
+}

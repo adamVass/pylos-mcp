@@ -32,19 +32,24 @@ jobs:
       # v0.2.0 at a tree whose package.json still says 0.1.0 publishes 0.1.0
       # (or fails on an already-published version) under a tag claiming
       # otherwise, and the npm version cannot be corrected afterwards.
-      # manifest.json and server.json are checked too, since the bundle and the
-      # registry listing would otherwise carry a stale version.
+      # manifest.json, server.json and the plugin are checked too, since the bundle,
+      # the registry listing and the plugin would otherwise carry a stale version.
       - name: Check the tag matches the package version
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          for file in package.json manifest.json server.json; do
+          for file in package.json manifest.json server.json plugin/.claude-plugin/plugin.json; do
             version="v$(node -p "require('./$file').version")"
             if [ "$tag" != "$version" ]; then
               echo "tag $tag does not match $file version $version" >&2
               exit 1
             fi
           done
+          pinned="$(node -p "require('./plugin/.claude-plugin/plugin.json').mcpServers['pylos-mcp'].args[1]")"
+          if [ "$pinned" != "pylos-mcp@${tag#v}" ]; then
+            echo "plugin runs $pinned, not pylos-mcp@${tag#v}" >&2
+            exit 1
+          fi
       # No dependency cache: a release build should not restore state another
       # workflow run could have written.
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0

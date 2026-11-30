@@ -269,6 +269,10 @@ The Claude Desktop bundle holds one account, since its install form cannot repea
 - You need bcc, attachments from your disk or filter rules the assistant writes. None of these exist, on purpose.
 - Your organization blocks third party apps or SMTP AUTH and an administrator will not allow them.
 
+## Privacy
+
+pylos-mcp collects nothing. It runs on your machine and talks only to your mail server, and to Microsoft's sign-in if you use Outlook. It stores two things. A Microsoft sign-in keeps its refresh token in a file in a `pylos-mcp` folder in your user config directory, readable only by you, and attachments you ask for are saved to your download folder. What the assistant reads goes to your AI client and the model provider behind it, as anything else you show your assistant does.
+
 ## Maintenance expectations
 
 pylos-mcp is built for the author's own daily use and maintained on that basis. Issues and pull requests are welcome, and [CONTRIBUTING.md](https://github.com/adamVass/pylos-mcp/blob/main/CONTRIBUTING.md) has a wishlist of directions that would help.
