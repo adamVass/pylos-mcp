@@ -201,7 +201,7 @@ function runPasswordCommand(command: string): string {
     }
     throw new ConfigError('EMAIL_PASSWORD_CMD failed')
   }
-  const password = output.replace(/\n$/, '')
+  const password = output.replace(/\r?\n$/, '')
   if (password.trim() === '') {
     throw new ConfigError('EMAIL_PASSWORD_CMD produced no password. It must print the password on stdout')
   }

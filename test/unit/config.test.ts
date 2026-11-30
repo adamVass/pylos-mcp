@@ -1,7 +1,10 @@
+import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { loadConfig, ConfigError, MICROSOFT_CLIENT_ID } from '../../src/config.js'
 
 const BASE = { EMAIL_USER: 'a@mailbox.org', EMAIL_PASSWORD: 'pw', PROVIDER: 'mailbox.org' }
+
+const nodeCmd = (stdout: string) => `"${process.execPath}" -e "process.stdout.write('${stdout}')"`
 
 describe('loadConfig', () => {
   it('fills IMAP host/port from provider preset', () => {
@@ -67,8 +70,13 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...BASE, EMAIL_PASSWORD: '' })).toThrow(/EMAIL_PASSWORD/)
     expect(() => loadConfig({ ...BASE, EMAIL_PASSWORD: '   ' })).toThrow(/EMAIL_PASSWORD/)
     expect(() =>
-      loadConfig({ EMAIL_USER: 'a@x.example', PROVIDER: 'mailbox.org', EMAIL_PASSWORD_CMD: 'printf ""' }),
+      loadConfig({ EMAIL_USER: 'a@x.example', PROVIDER: 'mailbox.org', EMAIL_PASSWORD_CMD: nodeCmd('') }),
     ).toThrow(/EMAIL_PASSWORD_CMD/)
+  })
+  it('strips one trailing newline from the password command output, LF or CRLF', () => {
+    const env = { EMAIL_USER: 'a@x.example', PROVIDER: 'mailbox.org' }
+    expect(loadConfig({ ...env, EMAIL_PASSWORD_CMD: 'echo secret' }).password).toBe('secret')
+    expect(loadConfig({ ...env, EMAIL_PASSWORD_CMD: nodeCmd('secret\\r\\n') }).password).toBe('secret')
   })
   it('parses knobs with defaults', () => {
     const c = loadConfig(BASE)
@@ -77,7 +85,7 @@ describe('loadConfig', () => {
     expect(c.sendSessionCap).toBe(5)
     expect(c.draftsNoRecipients).toBe(false)
     expect(c.sendConfirm).toBe(false)
-    expect(c.downloadDir.startsWith('/')).toBe(true) // ~ expanded
+    expect(path.isAbsolute(c.downloadDir)).toBe(true) // ~ expanded
   })
   it('SEND_SAVE_COPY defaults on and rejects non-boolean values', () => {
     expect(loadConfig(BASE).sendSaveCopy).toBe(true)

@@ -2,7 +2,7 @@
 // not the in-process transport server.test.ts uses. Config validation happens
 // before any IMAP connection, so a fake password is enough.
 
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -27,7 +27,7 @@ const packageJson = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'ut
 const packageVersion = packageJson.version
 
 beforeAll(() => {
-  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit' })
+  execSync('npm run build', { cwd: ROOT, stdio: 'inherit' })
 }, 120_000)
 
 it('lists the default six tools over real stdio without connecting to IMAP', async () => {

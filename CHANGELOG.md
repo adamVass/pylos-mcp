@@ -8,6 +8,10 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 - A Claude Code plugin, installed with `/plugin install pylos-mcp --marketplace adamVass/pylos-mcp`. It sets pylos up through a settings form and keeps the password in the system credential store.
 
+### Fixed
+
+- On Windows, a password printed by `EMAIL_PASSWORD_CMD` no longer keeps a trailing carriage return that made sign-in fail.
+
 ## [1.6.0] - 2026-11-30
 
 ### Added

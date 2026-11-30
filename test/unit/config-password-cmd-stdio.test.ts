@@ -14,19 +14,18 @@ vi.mock('node:child_process', async (importOriginal) => {
 import { execSync } from 'node:child_process'
 import { loadConfig } from '../../src/config.js'
 
+const CMD = `"${process.execPath}" -e "console.error('leaked-diagnostic'); console.log('secret')"`
+
 describe('EMAIL_PASSWORD_CMD stdio safety', () => {
   it('runs the password command with stdio fully piped/ignored, never inherited', () => {
     const c = loadConfig({
       EMAIL_USER: 'a@x.example',
       PROVIDER: 'mailbox.org',
       // Writes to both streams; only stdout should ever be read as the password.
-      EMAIL_PASSWORD_CMD: 'printf "leaked-diagnostic\\n" 1>&2; printf "secret\\n"',
+      EMAIL_PASSWORD_CMD: CMD,
     })
 
     expect(c.password).toBe('secret')
-    expect(execSync).toHaveBeenCalledWith(
-      'printf "leaked-diagnostic\\n" 1>&2; printf "secret\\n"',
-      expect.objectContaining({ stdio: ['ignore', 'pipe', 'pipe'] }),
-    )
+    expect(execSync).toHaveBeenCalledWith(CMD, expect.objectContaining({ stdio: ['ignore', 'pipe', 'pipe'] }))
   })
 })

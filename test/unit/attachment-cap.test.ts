@@ -126,7 +126,7 @@ describe('saving an attachment', () => {
 
     const saved = await getAttachment(session, config(dir), 'INBOX', 7, '1')
 
-    expect(statSync(saved.path).mode & 0o777).toBe(0o600)
+    if (process.platform !== 'win32') expect(statSync(saved.path).mode & 0o777).toBe(0o600)
     expect(xattr).not.toHaveBeenCalled()
   })
 
