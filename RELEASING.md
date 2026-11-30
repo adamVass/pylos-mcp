@@ -12,6 +12,7 @@ Every step here is run manually by the repository owner. Nothing in CI publishes
    The workflow holds no npm token. It publishes only because the package's trusted publisher on npmjs.com (Settings, Trusted Publisher, GitHub Actions) names `adamVass/pylos-mcp` and `release.yml`. npm expires a new trusted publisher entry that has not published within two days, so add or replace one right before tagging.
 
 5. Verify the one-liner. From a clean directory, `npx -y pylos-mcp` should start and immediately fail with the configuration error naming `EMAIL_USER`, which proves the published binary resolves and runs.
+6. Push `main`. The repository is the plugin's marketplace, so the plugin pin reaches Claude Code users from `main`, and pushing it before npm has the version would leave their server failing to start. The tag push already carried the commit to the release workflow.
 
 ## Registry listings
 

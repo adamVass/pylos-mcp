@@ -4,6 +4,8 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-11-30
+
 ### Added
 
 - A Claude Code plugin, installed with `/plugin install pylos-mcp --marketplace adamVass/pylos-mcp`. It sets pylos up through a settings form and keeps the password in the system credential store.
@@ -221,6 +223,7 @@ A configuration that loaded on 0.2.0 can now fail at startup, if `SEND_ALLOWLIST
 - Warnings for hidden text, instruction-like phrases and long encoded runs.
 - Provider presets for Gmail, iCloud, Yahoo, GMX, Fastmail, mailbox.org and Posteo.
 
+[1.6.1]: https://github.com/adamVass/pylos-mcp/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/adamVass/pylos-mcp/compare/v1.4.1...v1.6.0
 [1.4.1]: https://github.com/adamVass/pylos-mcp/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/adamVass/pylos-mcp/compare/v1.3.0...v1.4.0

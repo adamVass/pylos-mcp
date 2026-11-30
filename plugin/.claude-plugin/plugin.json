@@ -1,7 +1,7 @@
 {
   "name": "pylos-mcp",
   "displayName": "pylos-mcp",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Email MCP server for Gmail, Outlook and any IMAP mailbox, hardened against prompt injection",
   "author": { "name": "Adam Vass", "url": "https://github.com/adamVass" },
   "homepage": "https://github.com/adamVass/pylos-mcp#readme",
@@ -80,7 +80,7 @@
   "mcpServers": {
     "pylos-mcp": {
       "command": "npx",
-      "args": ["-y", "pylos-mcp@1.6.0"],
+      "args": ["-y", "pylos-mcp@1.6.1"],
       "env": {
         "PROVIDER": "${user_config.provider}",
         "EMAIL_USER": "${user_config.email}",
