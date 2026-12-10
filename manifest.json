@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "pylos-mcp",
   "display_name": "pylos-mcp",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Email MCP server for Gmail, Outlook and any IMAP mailbox, hardened against prompt injection",
   "long_description": "Search, read and draft your mail while every message reaches the assistant fenced as data, with a Warnings line naming what it hides: hidden text, phrases aimed at an AI, encoded blobs, a Reply-To on another domain, lookalike letters. Moving, sending and deleting stay off until you enable them, and sending only ever reaches the addresses you allow.",
   "author": { "name": "Adam Vass", "url": "https://github.com/adamVass" },
@@ -27,7 +27,8 @@
         "IMAP_HOST": "${user_config.imap_host}",
         "SMTP_HOST": "${user_config.smtp_host}",
         "DOWNLOAD_DIR": "${user_config.download_dir}",
-        "QUOTE_FORMAT": "${user_config.quote_format}"
+        "QUOTE_FORMAT": "${user_config.quote_format}",
+        "REPLY_STYLE": "${user_config.reply_style}"
       }
     }
   },
@@ -98,6 +99,13 @@
       "description": "How reply drafts quote the original. plain quotes its text. original keeps its formatting and images, as your mail client does.",
       "required": false,
       "default": "plain"
+    },
+    "reply_style": {
+      "type": "string",
+      "title": "Reply text style",
+      "description": "Font, size and color for the text above a quoted original, such as Arial, 10pt, #3C3C3C. Leave blank for the default.",
+      "required": false,
+      "default": ""
     }
   }
 }

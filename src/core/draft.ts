@@ -182,7 +182,7 @@ export async function prepareBody(
   if (!wantHtml) return plain(undefined)
   if (!html) return plain(htmlFallback)
 
-  const rendered = renderHtmlQuote(quote, html.body, args.body, cfg.detect)
+  const rendered = renderHtmlQuote(quote, html.body, args.body, cfg.detect, cfg.replyStyle)
   const images = html.images.filter((image) => rendered.cids.includes(image.contentId.toLowerCase()))
   if (images.reduce((sum, image) => sum + image.declaredBytes, 0) > capBytes(cfg.maxAttachmentMb)) {
     return plain('its images are over MAX_ATTACHMENT_MB')

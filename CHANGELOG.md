@@ -4,6 +4,16 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-10
+
+### Added
+
+- `REPLY_STYLE` sets the font, size and color of the text above a quoted original in HTML reply drafts, such as `Arial, 10pt, #3C3C3C`, so replies match what you type in your mail client. It can be set per account and has a field in the Claude Desktop form.
+
+### Changed
+
+- With `QUOTE_FORMAT=original`, the text above the quote is now set at 11pt by default.
+
 ## [1.6.1] - 2026-11-30
 
 ### Added
@@ -223,6 +233,7 @@ A configuration that loaded on 0.2.0 can now fail at startup, if `SEND_ALLOWLIST
 - Warnings for hidden text, instruction-like phrases and long encoded runs.
 - Provider presets for Gmail, iCloud, Yahoo, GMX, Fastmail, mailbox.org and Posteo.
 
+[1.7.0]: https://github.com/adamVass/pylos-mcp/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/adamVass/pylos-mcp/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/adamVass/pylos-mcp/compare/v1.4.1...v1.6.0
 [1.4.1]: https://github.com/adamVass/pylos-mcp/compare/v1.4.0...v1.4.1

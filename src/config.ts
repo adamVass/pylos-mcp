@@ -27,12 +27,51 @@ export interface Config {
   sendConfirm: boolean
   draftsNoRecipients: boolean
   quoteFormat: 'plain' | 'original'
+  replyStyle?: ReplyStyle
   tlsCaFile?: string
   authservIds: string[] // lowercase, compared and never interpreted
   detect: DetectOptions
 }
 
 export class ConfigError extends Error {}
+
+export interface ReplyStyle {
+  family?: string
+  sizePt?: number
+  color?: string
+}
+
+const STYLE_SIZE = /^(\d+(?:\.\d+)?)pt$/
+const STYLE_COLOR = /^#[0-9a-fA-F]{6}$/
+// no quotes or semicolons, so the family is safe inside a style attribute
+const STYLE_FAMILY = /^[A-Za-z0-9 ]{1,40}$/
+const STYLE_PART_NAMES = { sizePt: 'size', color: 'color', family: 'font' } as const
+
+function parseReplyStyle(raw: string): ReplyStyle {
+  const style: ReplyStyle = {}
+  for (const part of raw.split(',').map((p) => p.trim())) {
+    const size = STYLE_SIZE.exec(part)
+    const pt = size ? Number(size[1]) : undefined
+    const kind =
+      pt !== undefined && pt >= 8 && pt <= 16
+        ? 'sizePt'
+        : STYLE_COLOR.test(part)
+          ? 'color'
+          : !size && STYLE_FAMILY.test(part)
+            ? 'family'
+            : undefined
+    if (!kind) {
+      throw new ConfigError(
+        `REPLY_STYLE part "${part}" is not a size from 8pt to 16pt, a color like #3C3C3C or a font name of letters, digits and spaces`,
+      )
+    }
+    if (style[kind] !== undefined) {
+      throw new ConfigError(`REPLY_STYLE gives more than one ${STYLE_PART_NAMES[kind]}, at "${part}"`)
+    }
+    Object.assign(style, { [kind]: kind === 'sizePt' ? pt : part })
+  }
+  return style
+}
 
 interface Preset {
   imapHost: string
@@ -343,6 +382,8 @@ export function prepareConfig(rawEnv: Record<string, string | undefined>): {
     throw new ConfigError(`QUOTE_FORMAT must be "plain" or "original", got "${env.QUOTE_FORMAT}"`)
   }
 
+  const replyStyle = env.REPLY_STYLE === undefined ? undefined : parseReplyStyle(env.REPLY_STYLE)
+
   // pipes, not commas: a phrase may contain a comma, and phrases are the whole
   // point of this variable
   const extraPatterns = listEnv(env.FLAG_EXTRA_PATTERNS, '|') ?? []
@@ -396,6 +437,7 @@ export function prepareConfig(rawEnv: Record<string, string | undefined>): {
     sendConfirm,
     draftsNoRecipients,
     quoteFormat,
+    replyStyle,
     tlsCaFile,
     authservIds,
     detect,

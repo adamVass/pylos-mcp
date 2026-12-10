@@ -49,6 +49,19 @@ describe('loadConfig', () => {
     expect(loadConfig({ ...BASE, IMAP_STARTTLS: 'true', IMAP_PORT: '1143' }).imap.port).toBe(1143)
     expect(() => loadConfig({ ...BASE, IMAP_STARTTLS: 'yes' })).toThrow(ConfigError)
   })
+  it('REPLY_STYLE parses in any order and rejects anything else', () => {
+    expect(loadConfig({ ...BASE, REPLY_STYLE: '#3C3C3C, 10.5pt ,Segoe UI' }).replyStyle).toEqual({
+      family: 'Segoe UI',
+      sizePt: 10.5,
+      color: '#3C3C3C',
+    })
+    for (const bad of ['20pt', '#fff', "Ari'al", 'Arial;color:red']) {
+      expect(() => loadConfig({ ...BASE, REPLY_STYLE: bad })).toThrow(`REPLY_STYLE part "${bad}" is not a size`)
+    }
+    expect(() => loadConfig({ ...BASE, REPLY_STYLE: '10pt, 12pt' })).toThrow(
+      'REPLY_STYLE gives more than one size, at "12pt"',
+    )
+  })
   it('QUOTE_FORMAT defaults to plain and takes only plain or original', () => {
     expect(loadConfig(BASE).quoteFormat).toBe('plain')
     expect(loadConfig({ ...BASE, QUOTE_FORMAT: 'original' }).quoteFormat).toBe('original')

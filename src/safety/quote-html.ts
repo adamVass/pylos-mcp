@@ -1,4 +1,5 @@
 import { DomUtils, parseDocument } from 'htmlparser2'
+import type { ReplyStyle } from '../config.js'
 import { capDepth, type DetectOptions, inspectHtml } from './detect.js'
 import { attribution, type QuoteSource } from './outgoing.js'
 import { readUntrusted, type UntrustedText } from './untrusted.js'
@@ -26,6 +27,7 @@ export function renderHtmlQuote(
   html: UntrustedText,
   modelBody: string,
   detect: DetectOptions,
+  style?: ReplyStyle,
 ): { html: string; cids: string[]; hiddenChars: number } {
   const raw = readUntrusted(html)
   const doc = parseDocument(raw)
@@ -47,7 +49,9 @@ export function renderHtmlQuote(
   }
 
   const message = escapeHtml(modelBody.replace(/\r\n?/g, '\n')).replace(/\n/g, '<br>')
-  const block = `<div style="font-family:${FONT}">${message}<br><br>${escapeHtml(attribution(q))}</div>`
+  const family = style?.family ? `'${style.family}',${FONT}` : FONT
+  const css = `font-family:${family};font-size:${style?.sizePt ?? 11}pt${style?.color ? `;color:${style.color}` : ''}`
+  const block = `<div style="${css}">${message}<br><br>${escapeHtml(attribution(q))}</div>`
   const inspected = inspectHtml(raw, { ...detect, stripHiddenText: false })
 
   return {

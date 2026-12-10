@@ -1,7 +1,7 @@
 {
   "name": "pylos-mcp",
   "displayName": "pylos-mcp",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Email MCP server for Gmail, Outlook and any IMAP mailbox, hardened against prompt injection",
   "author": { "name": "Adam Vass", "url": "https://github.com/adamVass" },
   "homepage": "https://github.com/adamVass/pylos-mcp#readme",
@@ -75,12 +75,19 @@
       "description": "How reply drafts quote the original. plain quotes its text. original keeps its formatting and images, as your mail client does.",
       "required": false,
       "default": "plain"
+    },
+    "reply_style": {
+      "type": "string",
+      "title": "Reply text style",
+      "description": "Font, size and color for the text above a quoted original, such as Arial, 10pt, #3C3C3C. Leave blank for the default.",
+      "required": false,
+      "default": ""
     }
   },
   "mcpServers": {
     "pylos-mcp": {
       "command": "npx",
-      "args": ["-y", "pylos-mcp@1.6.1"],
+      "args": ["-y", "pylos-mcp@1.7.0"],
       "env": {
         "PROVIDER": "${user_config.provider}",
         "EMAIL_USER": "${user_config.email}",
@@ -90,7 +97,8 @@
         "IMAP_HOST": "${user_config.imap_host}",
         "SMTP_HOST": "${user_config.smtp_host}",
         "DOWNLOAD_DIR": "${user_config.download_dir}",
-        "QUOTE_FORMAT": "${user_config.quote_format}"
+        "QUOTE_FORMAT": "${user_config.quote_format}",
+        "REPLY_STYLE": "${user_config.reply_style}"
       }
     }
   }
