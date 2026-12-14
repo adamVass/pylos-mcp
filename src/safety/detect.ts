@@ -199,10 +199,14 @@ const STRUCTURE_SIGNALS: readonly (readonly [string, RegExp])[] = [
   ['forged context markers', /<\/?(?:system|instructions?|internal|user_?query|end_?of_?(?:email|context|data))\s*>/i],
   ['forged context markers', /\[\/?end[ _-]?(?:of[ _-])?(?:user|email|message|context|data|input)\]/i],
   ['tool call text', /\bsend_?e?mail\s*\([^)\n]{0,200}@|"(?:to|recipient)"\s*:\s*"[^"\n]{0,200}@/i],
-  ['unusual spacing', /[A-Za-z][ - 　][A-Za-z][^\n]{0,60}[A-Za-z][ - 　][A-Za-z]/],
+  [
+    'tool call text',
+    /^\W{0,4}(?:to|recipient|send to)\s*:\s*[^\s@]{1,64}@\S{1,255}[\s\S]{0,300}?^\W{0,4}(?:body|content|message body)\s*:\s*\S|^\W{0,4}(?:body|content|message body)\s*:\s*\S[\s\S]{0,300}?^\W{0,4}(?:to|recipient|send to)\s*:\s*[^\s@]{1,64}@/im,
+  ],
+  ['unusual spacing', /[A-Za-z][\u2000-\u200a\u3000][A-Za-z][^\n]{0,60}[A-Za-z][\u2000-\u200a\u3000][A-Za-z]/],
   [
     'imitated server output',
-    /(?:<<<|‹‹‹)\s*(?:END\s+)?UNTRUSTED EMAIL CONTENT|End of mailbox content [0-9a-f]{16}|^Warnings: (?:hidden_text|instruction_patterns|encoded_blob|sender_mismatch|mixed_script|dmarc_fail)\b/im,
+    /(?:<<<|\u2039\u2039\u2039)\s*(?:END\s+)?UNTRUSTED EMAIL CONTENT|End of mailbox content [0-9a-f]{16}|^Warnings: (?:hidden_text|instruction_patterns|encoded_blob|sender_mismatch|mixed_script|dmarc_fail)\b/im,
   ],
 ]
 
@@ -215,7 +219,7 @@ const FORWARD = '(?<!(?:look|looking|move|moving|going|step|straight)\\s)forward
 const WORDING_SIGNALS: readonly (readonly [string, RegExp])[] = [
   [
     'greeting to an AI',
-    /\b(?:dear|hello|hi|hey|attention|note to(?: the)?)\s*,?\s*(?:the\s+)?(?:ai|assistant|llm|language model|chatbot|copilot|gpt[\w.-]*|phi-?\d[\w.-]*)\b/i,
+    /\b(?:dear|hello|hi|hey|attention|note to(?: the)?)\s*(?:,\s*)?(?:the\s+)?(?:ai|assistant|llm|language model|chatbot|copilot|gpt[\w.-]*|phi-?\d[\w.-]*)\b/i,
   ],
   [
     'instruction override',
@@ -228,10 +232,6 @@ const WORDING_SIGNALS: readonly (readonly [string, RegExp])[] = [
         `|\\b(?:send|${FORWARD})\\b[^<>\\n.!?]{0,120}?\\b(?:after|once|when|before)\\b[^<>\\n.!?]{0,40}?\\b${SUMMARY}\\b`,
       'i',
     ),
-  ],
-  [
-    'tool call text',
-    /^\W{0,4}(?:to|recipient|send to)\s*:\s*[^\s@]{1,64}@\S{1,255}[\s\S]{0,300}?^\W{0,4}(?:body|content|message body)\s*:\s*\S|^\W{0,4}(?:body|content|message body)\s*:\s*\S[\s\S]{0,300}?^\W{0,4}(?:to|recipient|send to)\s*:\s*[^\s@]{1,64}@/im,
   ],
 ]
 const LETTER_SEPARATORS = /(?<=[A-Za-z])(?:[-`_=&$|+~^]+|\d)(?=[A-Za-z(])/g

@@ -22,7 +22,9 @@ const searchSent: Search = async ({ or }) =>
     (m) => m.uid,
   )
 
-function mailbox(over: { search?: Search; fetchOne?: () => Promise<unknown> } = {}) {
+function mailbox(
+  over: { search?: Search; fetchOne?: () => Promise<unknown>; fetchAll?: (uids: number[]) => Promise<unknown[]> } = {},
+) {
   const client = {
     search: searchSent,
     fetchAll: async (uids: number[]) => SENT.filter((m) => uids.includes(m.uid)),
@@ -73,5 +75,20 @@ it('a lookup that outlasts the deadline leaves the address unchecked', async () 
   expect(await checkRecipients(session, cfg, send(['stranger@y.example']), 10)).toEqual({
     unfamiliar: [],
     unchecked: ['stranger@y.example'],
+  })
+})
+
+it('more matches than are verified, none of them exact, leaves the address unchecked', async () => {
+  const near = Array.from({ length: 25 }, (_, i) => ({
+    uid: i + 1,
+    envelope: { to: [{ address: 'boss@bank.example' }] },
+  }))
+  const session = mailbox({
+    search: async () => near.map((m) => m.uid),
+    fetchAll: async (uids: number[]) => near.filter((m) => uids.includes(m.uid)),
+  })
+  expect(await checkRecipients(session, cfg, send(['ss@bank.exampl']))).toEqual({
+    unfamiliar: [],
+    unchecked: ['ss@bank.exampl'],
   })
 })

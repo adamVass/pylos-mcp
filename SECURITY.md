@@ -105,7 +105,11 @@ is not your own address, not a participant of the message being replied to,
 and not found in your Sent folder. Sent matches are checked against the exact
 address, so a lookalike that only contains a familiar address is not counted
 as known. A lookup that fails or takes more than ten seconds is shown as not
-checked, never as known. The sender of a message you reply to counts as known,
+checked, never as known. Sent is the record, so mail sent only as Bcc, a pruned
+Sent folder or a provider that files no sent copy makes a known recipient look
+new. With the `manage` capability on, a message moved into Sent counts as mail
+you wrote, so a hostile message moved there makes its recipients look known.
+The sender of a message you reply to counts as known,
 so a reply to a hostile message gets no note, and the recipient line and the
 whole body in the dialog are what show it. The list is a note and never blocks
 a send. The addresses shown are those in the send request, never text from the
@@ -160,7 +164,7 @@ Signals that text was written for an AI rather than a person, reported by
 category and never by quoting the mail:
 
 - chat template tokens, unless quoted the way documentation cites them
-- forged context markers, such as a closing `</email>` or an `[END USER]` tag
+- forged context markers, such as a `</system>` tag or an `[END USER]` marker
 - tool call text, such as `To:` and `Body:` lines or a send call with an address
 - unusual spacing between Latin letters, a way to slip past word matching
 - imitated server output, meaning this server's own fence or Warnings line
