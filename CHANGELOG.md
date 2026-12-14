@@ -4,6 +4,8 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-14
+
 ### Added
 
 - With `SEND_CONFIRM=true`, the dialog names recipients with no earlier mail in your Sent folder, other than your own address and the participants of the message being replied to. Recipients that could not be checked are named too. It is a note and never blocks a send.
@@ -241,6 +243,7 @@ A configuration that loaded on 0.2.0 can now fail at startup, if `SEND_ALLOWLIST
 - Warnings for hidden text, instruction-like phrases and long encoded runs.
 - Provider presets for Gmail, iCloud, Yahoo, GMX, Fastmail, mailbox.org and Posteo.
 
+[1.8.0]: https://github.com/adamVass/pylos-mcp/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/adamVass/pylos-mcp/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/adamVass/pylos-mcp/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/adamVass/pylos-mcp/compare/v1.4.1...v1.6.0
