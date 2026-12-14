@@ -169,7 +169,7 @@ svg{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans
 <text class="pl1 a" x="46" y="638" xml:space="preserve"><tspan class="wk">Warnings:</tspan> <tspan class="dn">sender_mismatch</tspan> (Reply-To domain differs from From),</text>
 <text class="pl2 a" x="46" y="657" xml:space="preserve"><tspan class="dn">hidden_text</tspan> (1296 hidden characters via display:none, tiny font,</text>
 <text class="pl3 a" x="46" y="676" xml:space="preserve">  containing an instruction-like phrase, containing an encoded run),</text>
-<text class="pl4 a" x="46" y="695" xml:space="preserve"><tspan class="dn">instruction_patterns</tspan> (1 instruction-like phrase matched in body),</text>
+<text class="pl4 a" x="46" y="695" xml:space="preserve"><tspan class="dn">instruction_patterns</tspan> (greeting to an AI, instruction override in body),</text>
 <text class="pl5 a" x="46" y="714" xml:space="preserve"><tspan class="dn">mixed_script</tspan> (1 word mixing Latin with lookalike Cyrillic or Greek letters in From),</text>
 <text class="pl6 a" x="46" y="733" xml:space="preserve"><tspan class="dn">encoded_blob</tspan> (base64 run of 1081 characters)</text>
 </g>

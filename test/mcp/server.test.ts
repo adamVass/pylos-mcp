@@ -375,6 +375,8 @@ const PROPOSAL: SendProposal = {
   subject: 's',
   body: 'b',
   attachments: [],
+  unfamiliar: [],
+  unchecked: [],
 }
 
 it.each([

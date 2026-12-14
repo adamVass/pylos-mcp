@@ -56,6 +56,9 @@ export interface SendProposal {
   attachments: ProposedAttachment[]
   inReplyTo?: MessageRef
   quotedFrom?: MessageRef
+  /** recipients the account has no record of writing to, as the request wrote them */
+  unfamiliar: string[]
+  unchecked: string[]
 }
 
 // Shown to the account owner, not the model, so invisible and direction-changing
@@ -93,6 +96,10 @@ export function renderConfirmation(p: SendProposal): string {
     ),
     ...(p.inReplyTo ? [`In reply to: ${line(p.inReplyTo.folder)} uid ${p.inReplyTo.uid}`] : []),
     ...lookalikes.map((a) => `Note: ${visible(a)} has an internationalized domain, which can imitate a familiar one.`),
+    ...(p.unfamiliar.length > 0 ? [`Not written to before: ${p.unfamiliar.map((a) => visible(a)).join(', ')}`] : []),
+    ...(p.unchecked.length > 0
+      ? [`Could not check whether you have written to: ${p.unchecked.map((a) => visible(a)).join(', ')}`]
+      : []),
     '',
     '----- message -----',
     visible(p.body, true),

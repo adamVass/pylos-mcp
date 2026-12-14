@@ -8,6 +8,7 @@ import { SMTPServer } from 'smtp-server'
 import type { Config } from '../../src/config.js'
 import { makeCoreApi, openAccounts } from '../../src/core/api.js'
 import { ImapSession } from '../../src/core/client.js'
+import { checkRecipients } from '../../src/core/known-recipients.js'
 import { markAnswered } from '../../src/core/mailbox-ops.js'
 import { ComposeBudget } from '../../src/core/draft.js'
 import { SendState, sendEmail } from '../../src/core/smtp.js'
@@ -531,6 +532,18 @@ describe('sendEmail against an in-process SMTP server', () => {
 
       // the owner wrote it, so it is not new mail
       expect(await flagsOf(seeder!, SENT, added[0])).toContain('\\Seen')
+    })
+
+    // the session has Sent selected from earlier cases, and SEARCH TO matches substrings
+    itIntegration('a recipient counts as written to only on an exact match in Sent', async () => {
+      const raw = await build({ from: USER, to: 'Friend <friend@bank.example>', cc: 'ally@x.example', subject: 'hi' })
+      await seeder!.append(SENT, raw, ['\\Seen'])
+
+      const args = { to: ['FRIEND@bank.example', 'iend@bank.exampl'], cc: ['ally@x.example'], subject: 's', body: 'b' }
+      expect(await checkRecipients(session, savingConfig(), args)).toEqual({
+        unfamiliar: ['iend@bank.exampl'],
+        unchecked: [],
+      })
     })
 
     itIntegration('with SEND_SAVE_COPY=false the message goes out and Sent gains nothing', async () => {

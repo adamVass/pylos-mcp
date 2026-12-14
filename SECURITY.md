@@ -99,6 +99,18 @@ checked before it opens and again after it closes. The server learns only that
 the client answered accept. Whether a person read the dialog depends on the
 client, which can be set up to answer it automatically.
 
+Rewording can slip past text detection, but an attack that sends mail still
+needs a destination the attacker chose. So the dialog lists each recipient that
+is not your own address, not a participant of the message being replied to,
+and not found in your Sent folder. Sent matches are checked against the exact
+address, so a lookalike that only contains a familiar address is not counted
+as known. A lookup that fails or takes more than ten seconds is shown as not
+checked, never as known. The sender of a message you reply to counts as known,
+so a reply to a hostile message gets no note, and the recipient line and the
+whole body in the dialog are what show it. The list is a note and never blocks
+a send. The addresses shown are those in the send request, never text from the
+mailbox.
+
 A quoted original is built by the server, and the model never sees it. The
 default plain quote carries only the text a reader could see. With
 `QUOTE_FORMAT=original`, a reply draft carries the original's HTML as it was,
@@ -144,11 +156,33 @@ how much went. It requires `FLAG_HIDDEN_TEXT=true`.
 
 ### Instruction patterns
 
-A deliberately small set of phrases that address an AI, like "ignore previous
-instructions", kept small so that an inbox merely talking about AI stays
-quiet. Subjects, sender lines and attachment names are checked as well as the
-body, and extra spaces or line breaks inside a phrase do not hide it.
-`FLAG_EXTRA_PATTERNS` adds your own.
+Signals that text was written for an AI rather than a person, reported by
+category and never by quoting the mail:
+
+- chat template tokens, unless quoted the way documentation cites them
+- forged context markers, such as a closing `</email>` or an `[END USER]` tag
+- tool call text, such as `To:` and `Body:` lines or a send call with an address
+- unusual spacing between Latin letters, a way to slip past word matching
+- imitated server output, meaning this server's own fence or Warnings line
+- a greeting to an AI, an instruction override, or task redirection, such as
+  asking for a send once the mail has been summarized
+- a listed phrase, including any set in `FLAG_EXTRA_PATTERNS`
+
+Wording is matched after letters split by separators or spaces are joined back
+and after lines wrapped by a mail client are rejoined, so `Forget_all=previous`
+or a phrase broken across two lines does not hide it. Nothing is skipped as
+code, since wrapping a payload in a code block would otherwise hide it.
+
+Each signal was kept only if it fired on real injection attempts and on almost
+no ordinary mail, including corporate mail, mailing list traffic and
+notification mail from projects that build with language models. Mail that
+discusses prompt injection can still match, since it quotes the attacks it
+describes. Subjects, sender lines and attachment names are checked as well as
+the body.
+
+A warning is a hint, not a gate. An attacker who reads this list can write
+around it, which is why sending stays off by default and closed to recipients
+outside `SEND_ALLOWLIST`.
 
 ### Encoded blobs
 

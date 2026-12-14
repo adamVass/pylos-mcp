@@ -15,6 +15,7 @@ import {
   type DraftArgs,
   type PreparedBody,
 } from './draft.js'
+import { checkRecipients } from './known-recipients.js'
 import { markAnswered } from './mailbox-ops.js'
 import type { ReplyRef } from './reply.js'
 import { secureOptions } from './tls.js'
@@ -216,6 +217,7 @@ async function confirmSend(
       attachments: await describeAttachments(session, cfg, args.attachments ?? []),
       inReplyTo: args.inReplyTo,
       quotedFrom: args.quoteOriginal ? args.inReplyTo : undefined,
+      ...(await checkRecipients(session, cfg, args)),
     }
     const accepted = await confirm(proposal).catch(() => false)
     if (!accepted) {

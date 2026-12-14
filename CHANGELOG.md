@@ -4,6 +4,14 @@ Notable changes to pylos-mcp. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+
+- With `SEND_CONFIRM=true`, the dialog names recipients you have not written to before, judged from your own address, the participants of the message being replied to and your Sent folder. Recipients that could not be checked are named too. It is a note and never blocks a send.
+
+### Changed
+
+- `instruction_patterns` looks for the structure and wording of text written for an AI instead of a short list of fixed phrases: chat template tokens, forged context markers, tool call text, unusual spacing, imitated server output, greetings to an AI, instruction overrides and task redirection. Phrases split by separators, spaced out letters or a client's line wrapping are still found, and wrapping a payload in a code block no longer hides it. The note names the categories found instead of counting phrases, for example `instruction_patterns (greeting to an AI, instruction override in body)`.
+
 ## [1.7.0] - 2026-12-10
 
 ### Added

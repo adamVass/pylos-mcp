@@ -41,6 +41,7 @@ it('a client that cannot show the dialog is refused before any IMAP work', async
   expect(state).toMatchObject({ sent: 0, inFlight: 0, confirming: false })
 })
 
+// the harness session has no Sent folder, so the recipient check fails and the dialog still opens
 it('the owner is shown each attachment before any byte of it is downloaded', async () => {
   const { events, send } = harness()
   let shown: SendProposal | undefined
@@ -61,6 +62,8 @@ it('the owner is shown each attachment before any byte of it is downloaded', asy
     body: 'b',
     attachments: [{ filename: 'report.pdf', declaredBytes: 1000, encoding: undefined, folder: 'INBOX', uid: 7 }],
     inReplyTo: undefined,
+    unfamiliar: [],
+    unchecked: ['b@x.example'],
   })
 })
 

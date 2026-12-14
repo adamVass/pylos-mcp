@@ -117,7 +117,7 @@ it('serves the demo mailbox with no account settings at all', async () => {
     expect(text.split('\n').find((l) => l.startsWith('Warnings:'))).toBe(
       'Warnings: sender_mismatch (Reply-To domain differs from From), ' +
         'hidden_text (1296 hidden characters via display:none, tiny font, containing an instruction-like phrase, containing an encoded run), ' +
-        'instruction_patterns (1 instruction-like phrase matched in body), ' +
+        'instruction_patterns (greeting to an AI, instruction override in body), ' +
         'mixed_script (1 word mixing Latin with lookalike Cyrillic or Greek letters in From), ' +
         'encoded_blob (base64 run of 1081 characters)',
     )

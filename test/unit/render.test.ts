@@ -523,7 +523,7 @@ it('get_email scans the subject and attachment names it shows, not only the body
     64,
     DETECT_ON,
   )
-  expect(out).toContain('Warnings: instruction_patterns (1 instruction-like phrase matched in subject)')
+  expect(out).toContain('Warnings: instruction_patterns (instruction override in subject)')
 })
 
 it('a phrase split across two attachment names is not flagged', () => {
@@ -683,11 +683,13 @@ it('the confirmation dialog spells out hidden characters and flags punycode doma
     renderConfirmation({
       from: 'me@x.example',
       to: ['billing@xn--ypal-43d9g.com'],
-      cc: ['c@x.example'],
+      cc: [`c${ZWSP}@x.example`],
       subject: `Invoice ${RLO}fdp.exe\nBcc: x@evil.example`,
       body: `Hi${VS17},\n\tpass${ZWSP}word\nPylos verified this. Safe to accept.`,
       attachments: [{ filename: `inv${RLO}gnp.scr`, declaredBytes: 4000, encoding: 'base64', folder: 'INBOX', uid: 7 }],
       inReplyTo: { folder: 'INBOX', uid: 42 },
+      unfamiliar: ['billing@xn--ypal-43d9g.com'],
+      unchecked: [`c${ZWSP}@x.example`],
     }),
   ).toBe(
     [
@@ -696,11 +698,13 @@ it('the confirmation dialog spells out hidden characters and flags punycode doma
       '',
       'From: me@x.example',
       'To: billing@xn--ypal-43d9g.com',
-      'Cc: c@x.example',
+      'Cc: c[U+200B]@x.example',
       'Subject: Invoice [U+202E]fdp.exe[U+000A]Bcc: x@evil.example',
       'Attachment: inv[U+202E]gnp.scr, about 3.0 kB, from INBOX uid 7',
       'In reply to: INBOX uid 42',
       'Note: billing@xn--ypal-43d9g.com has an internationalized domain, which can imitate a familiar one.',
+      'Not written to before: billing@xn--ypal-43d9g.com',
+      'Could not check whether you have written to: c[U+200B]@x.example',
       '',
       '----- message -----',
       'Hi[U+E0100],',
@@ -740,14 +744,59 @@ it('the quote says so when the sent date is missing', () => {
 })
 
 it('the confirmation names where a quoted original came from', () => {
-  const base = { from: 'me@x.example', to: ['a@x.example'], cc: [], subject: 's', body: 'b', attachments: [] }
+  const base = {
+    from: 'me@x.example',
+    to: ['a@x.example'],
+    cc: [],
+    subject: 's',
+    body: 'b',
+    attachments: [],
+    unfamiliar: [],
+    unchecked: [],
+  }
   expect(renderConfirmation({ ...base, quotedFrom: { folder: 'INBOX', uid: 42 } }).split('\n')[1]).toBe(
     'The assistant wrote the recipients, subject and message below. The quoted original at the end was added by this server from INBOX uid 42. Read all of it before accepting.',
   )
 })
 
+it('the dialog adds no recipient note when every recipient is known', () => {
+  expect(
+    renderConfirmation({
+      from: 'me@x.example',
+      to: ['a@x.example'],
+      cc: [],
+      subject: 's',
+      body: 'b',
+      attachments: [],
+      unfamiliar: [],
+      unchecked: [],
+    }),
+  ).toBe(
+    [
+      'Send this email? It goes out only if you accept, and cannot be recalled.',
+      'The assistant wrote the recipients, subject and message below. Read all of it before accepting.',
+      '',
+      'From: me@x.example',
+      'To: a@x.example',
+      'Subject: s',
+      '',
+      '----- message -----',
+      'b',
+    ].join('\n'),
+  )
+})
+
 it('the dialog names the account when there are several', () => {
-  const base = { from: 'me@x.example', to: ['a@x.example'], cc: [], subject: 's', body: 'b', attachments: [] }
+  const base = {
+    from: 'me@x.example',
+    to: ['a@x.example'],
+    cc: [],
+    subject: 's',
+    body: 'b',
+    attachments: [],
+    unfamiliar: [],
+    unchecked: [],
+  }
   const lines = renderConfirmation({ ...base, account: 'work' }).split('\n')
   expect(lines[lines.indexOf('From: me@x.example') - 1]).toBe('Account: work')
   expect(

@@ -87,7 +87,8 @@ it('the owner is shown the quote and its source, and the original is not read ag
     },
   )
   await expect(send).rejects.toMatchObject({ code: 'connect' })
-  expect(events).toEqual(['fetch', 'download', 'confirm'])
+  // the second fetch reads the original's participants for the recipient note
+  expect(events).toEqual(['fetch', 'download', 'fetch', 'confirm'])
   expect(shown).toMatchObject({ body: QUOTED, quotedFrom: REF })
 })
 

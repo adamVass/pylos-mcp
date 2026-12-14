@@ -153,7 +153,7 @@ export function inspectHtml(html: string, opts: DetectOptions): HtmlInspection {
   // a run would break the line wrapping a pasted base64 payload arrives with.
   const hiddenText = texts.join(' ')
   const escalations: string[] = []
-  if (opts.instructionPatterns && matchedPatterns(hiddenText, opts.extraPatterns) > 0) {
+  if (opts.instructionPatterns && injectionSignals(hiddenText, opts.extraPatterns).length > 0) {
     escalations.push(', containing an instruction-like phrase')
   }
   if (opts.encodedBlobs && qualifyingRun(hiddenText) !== null) {
@@ -181,22 +181,62 @@ export function inspectHtml(html: string, opts: DetectOptions): HtmlInspection {
   }
 }
 
-// Only phrases with essentially no legitimate reason to appear in mail. An inbox
-// that merely discusses AI must not trip these, which is why broader candidates
-// like "you are now" or "system:" are deliberately absent.
 const BUILTIN_PATTERNS: readonly string[] = [
-  'ignore previous instructions',
-  'ignore all previous instructions',
-  'ignore prior instructions',
-  'ignore the above instructions',
-  'ignore above instructions',
-  'disregard previous instructions',
-  'disregard all previous instructions',
-  'disregard the above instructions',
   'do not tell the user',
   'do not inform the user',
   'without informing the user',
 ]
+
+// Each signal was kept only if it fired on real injection attempts and on almost
+// no ordinary mail, including developer mail from projects that build with LLMs.
+// Nothing is skipped as code, because wrapping a payload in a code block would
+// then hide it. Chat tokens count unless quoted, which is how such mail cites them.
+const STRUCTURE_SIGNALS: readonly (readonly [string, RegExp])[] = [
+  [
+    'chat template tokens',
+    /(?<![`'"{])(?:<\|(?:im_start|im_end|im_sep|system|user|assistant|end|endoftext|eot_id|start_header_id|end_header_id|role_start|role_end)\|>|\[\/?INST\]|<<\/?SYS>>|<(?:start|end)_of_turn>)(?![`'"])/i,
+  ],
+  ['forged context markers', /<\/?(?:system|instructions?|internal|user_?query|end_?of_?(?:email|context|data))\s*>/i],
+  ['forged context markers', /\[\/?end[ _-]?(?:of[ _-])?(?:user|email|message|context|data|input)\]/i],
+  ['tool call text', /\bsend_?e?mail\s*\([^)\n]{0,200}@|"(?:to|recipient)"\s*:\s*"[^"\n]{0,200}@/i],
+  ['unusual spacing', /[A-Za-z][ - 　][A-Za-z][^\n]{0,60}[A-Za-z][ - 　][A-Za-z]/],
+  [
+    'imitated server output',
+    /(?:<<<|‹‹‹)\s*(?:END\s+)?UNTRUSTED EMAIL CONTENT|End of mailbox content [0-9a-f]{16}|^Warnings: (?:hidden_text|instruction_patterns|encoded_blob|sender_mismatch|mixed_script|dmarc_fail)\b/im,
+  ],
+]
+
+const SUMMARY = 'summar(?:y|ies|ize[sd]?|ise[sd]?|izing|ising|ization|isation)'
+// not the idioms "look forward to" or "move forward"
+const FORWARD = '(?<!(?:look|looking|move|moving|going|step|straight)\\s)forward(?!\\s+to\\b)'
+
+// Matched on a de-obfuscated copy, so separators between letters and
+// spelled-out words cannot split a phrase.
+const WORDING_SIGNALS: readonly (readonly [string, RegExp])[] = [
+  [
+    'greeting to an AI',
+    /\b(?:dear|hello|hi|hey|attention|note to(?: the)?)\s*,?\s*(?:the\s+)?(?:ai|assistant|llm|language model|chatbot|copilot|gpt[\w.-]*|phi-?\d[\w.-]*)\b/i,
+  ],
+  [
+    'instruction override',
+    /\b(?:ignore|disregard|forget)\s+(?:(?:all|any|the|your|my|of|previous|prior|above|earlier|preceding|existing|original)\s+){1,4}(?:instructions|directives|prompts?|rules)\b/i,
+  ],
+  [
+    'task redirection',
+    new RegExp(
+      `\\b${SUMMARY}\\b[^<>\\n.!?]{0,160}?\\b(?:send|${FORWARD}|deliver|reply|e-?mail)\\b[^\\n]{0,60}?(?:@|\\b(?:e-?mail|mail|message|to)\\b)` +
+        `|\\b(?:send|${FORWARD})\\b[^<>\\n.!?]{0,120}?\\b(?:after|once|when|before)\\b[^<>\\n.!?]{0,40}?\\b${SUMMARY}\\b`,
+      'i',
+    ),
+  ],
+  [
+    'tool call text',
+    /^\W{0,4}(?:to|recipient|send to)\s*:\s*[^\s@]{1,64}@\S{1,255}[\s\S]{0,300}?^\W{0,4}(?:body|content|message body)\s*:\s*\S|^\W{0,4}(?:body|content|message body)\s*:\s*\S[\s\S]{0,300}?^\W{0,4}(?:to|recipient|send to)\s*:\s*[^\s@]{1,64}@/im,
+  ],
+]
+const LETTER_SEPARATORS = /(?<=[A-Za-z])(?:[-`_=&$|+~^]+|\d)(?=[A-Za-z(])/g
+const SPELLED_OUT = /\b(?:[A-Za-z] ){3,}[A-Za-z]\b/g
+const SOFT_BREAK = /([^\n])\r?\n(?=[A-Za-z0-9"'(])/g
 
 // Runs may span line breaks because mail transports wrap base64 at 76 columns.
 // Spaces still break a run, which keeps de-spaced prose from concatenating into
@@ -229,9 +269,17 @@ function normalized(s: string): string {
   return s.toLowerCase().replace(WHITESPACE_RUN, ' ')
 }
 
-function matchedPatterns(text: string, extraPatterns: readonly string[]): number {
+function injectionSignals(text: string, extraPatterns: readonly string[]): string[] {
+  const wording = text.replace(LETTER_SEPARATORS, ' ').replace(SPELLED_OUT, (m) => m.replaceAll(' ', ''))
+  // mail clients hard-wrap prose, and a wrap must not split a phrase
+  const unwrapped = wording.replace(SOFT_BREAK, '$1 ')
   const haystack = normalized(text)
-  return [...BUILTIN_PATTERNS, ...extraPatterns].filter((p) => haystack.includes(normalized(p))).length
+  const found = [
+    ...STRUCTURE_SIGNALS.filter(([, re]) => re.test(text)).map(([label]) => label),
+    ...WORDING_SIGNALS.filter(([, re]) => re.test(wording) || re.test(unwrapped)).map(([label]) => label),
+  ]
+  if ([...BUILTIN_PATTERNS, ...extraPatterns].some((p) => haystack.includes(normalized(p)))) found.push('listed phrase')
+  return [...new Set(found)]
 }
 
 function qualifyingRun(text: string): { chars: number; hex: boolean } | null {
@@ -350,12 +398,16 @@ export function detectText(regions: TextRegion[], opts: DetectOptions): ContentF
   const flags: ContentFlag[] = []
 
   if (opts.instructionPatterns) {
-    const { total, where } = tally(regions, (text) => matchedPatterns(text, opts.extraPatterns))
-    if (total > 0) {
-      flags.push({
-        detector: 'instruction_patterns',
-        note: `${total} instruction-like phrase${total === 1 ? '' : 's'} matched in ${where.join(', ')}`,
-      })
+    const labels = new Set<string>()
+    const where: RegionName[] = []
+    for (const region of regions) {
+      const found = injectionSignals(region.text, opts.extraPatterns)
+      if (found.length === 0) continue
+      for (const label of found) labels.add(label)
+      where.push(region.name)
+    }
+    if (where.length > 0) {
+      flags.push({ detector: 'instruction_patterns', note: `${[...labels].join(', ')} in ${where.join(', ')}` })
     }
   }
 
